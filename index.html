@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In-business control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE9;
+  --border: #E2DED6;
+  --border2: #CBC7BF;
+  --text: #1A1916;
+  --text2: #6B6760;
+  --text3: #9E9A93;
+  --accent: #3D3AC7;
+  --accent-light: #EEEDFE;
+  --accent-text: #2A28A0;
+  --green: #0F6E56;
+  --green-light: #E1F5EE;
+  --green-text: #085041;
+  --red: #A32D2D;
+  --red-light: #FCEBEB;
+  --red-text: #791F1F;
+  --amber: #854F0B;
+  --amber-light: #FAEEDA;
+  --amber-text: #633806;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-text: #0C447C;
+  --gray-light: #F1EFE8;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'IBM Plex Sans Thai', 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+}
+.main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.sidebar-logo { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+.logo-mark { display: inline-flex; align-items: center; gap: 8px; }
+.logo-icon {
+  width: 30px; height: 30px; background: var(--accent); border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 600; letter-spacing: -0.5px;
+}
+.logo-name { font-size: 12px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.3; }
+.logo-name span { color: var(--text2); font-weight: 400; }
+.sidebar-section { padding: 14px 10px 6px; }
+.sidebar-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text3); padding: 0 8px; margin-bottom: 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text2);
+  font-size: 13.5px; transition: all 0.12s; user-select: none;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent-text); font-weight: 500; }
+.nav-item.active i { color: var(--accent); }
+.nav-item i { font-size: 17px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--red-light); color: var(--red-text);
+  font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 10px;
+}
+.sidebar-footer { margin-top: auto; padding: 12px 10px; border-top: 1px solid var(--border); }
+.lang-toggle { display: flex; background: var(--bg); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+.lang-btn {
+  flex: 1; padding: 5px; border: none; background: transparent;
+  border-radius: 4px; font-size: 12px; font-family: inherit; cursor: pointer;
+  color: var(--text2); transition: all 0.12s;
+}
+.lang-btn.active { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--shadow); }
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 5;
+}
+.page-title { font-size: 16px; font-weight: 600; }
+.page-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px;
+  font-family: inherit; cursor: pointer; transition: all 0.12s;
+  border: 1px solid var(--border2); background: var(--surface); color: var(--text);
+}
+.btn:hover { background: var(--bg); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #3330b0; border-color: #3330b0; }
+.btn i { font-size: 15px; }
+.content { padding: 24px 28px; flex: 1; }
+.page-section { display: none; }
+.page-section.active { display: block; }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.metric-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+}
+.metric-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.metric-label i { font-size: 14px; }
+.metric-value { font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -1px; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.metric-card.danger .metric-value { color: var(--red); }
+.metric-card.success .metric-value { color: var(--green); }
+.metric-card.warning .metric-value { color: var(--amber); }
+.metric-card.info .metric-value { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 13.5px; font-weight: 600; }
+.card-body { padding: 18px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3);
+  background: var(--gray-light); border-bottom: 1px solid var(--border);
+}
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.badge-vhigh { background: #F7C1C1; color: #501313; }
+.badge-high  { background: var(--red-light); color: var(--red-text); }
+.badge-med   { background: var(--amber-light); color: var(--amber-text); }
+.badge-low   { background: var(--green-light); color: var(--green-text); }
+.badge-open     { background: var(--blue-light); color: var(--blue-text); }
+.badge-inreview { background: var(--accent-light); color: var(--accent-text); }
+.badge-closed   { background: var(--green-light); color: var(--green-text); }
+.badge-pass { background: var(--green-light); color: var(--green-text); }
+.badge-fail { background: var(--red-light); color: var(--red-text); }
+.badge-na   { background: var(--gray-light); color: var(--text2); }
+.sop-pill {
+  display: inline-block; font-family: 'IBM Plex Sans', monospace;
+  font-size: 11px; padding: 2px 8px; background: var(--gray-light);
+  border: 1px solid var(--border); border-radius: 4px; color: var(--text2); letter-spacing: 0.03em;
+}
+.prog-row { margin-bottom: 12px; }
+.prog-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+.prog-label { color: var(--text2); }
+.prog-pct { font-weight: 500; color: var(--text); }
+.prog-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.4s ease; }
+.prog-fill.green { background: var(--green); }
+.prog-fill.red { background: #E24B4A; }
+.modal-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,10,8,0.45); z-index: 100;
+  align-items: center; justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--surface); border-radius: var(--radius); padding: 24px;
+  width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-size: 15px; font-weight: 600; }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 18px; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.form-field.full { grid-column: 1 / -1; }
+.form-field label { font-size: 12px; font-weight: 500; color: var(--text2); }
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 8px 10px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  font-size: 13px; font-family: inherit; background: var(--surface); color: var(--text);
+  transition: border-color 0.12s;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,58,199,0.1);
+}
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+/* Autocomplete dropdown */
+.autocomplete-wrap { position: relative; }
+.autocomplete-list {
+  position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 9999;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  max-height: 200px; overflow-y: auto; display: none;
+}
+.autocomplete-list.open { display: block; }
+.autocomplete-item {
+  padding: 9px 12px; font-size: 13px; cursor: pointer; color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover, .autocomplete-item.hovered { background: var(--accent-light); color: var(--accent-text); }
+.autocomplete-item .ac-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* Tag multi-select input */
+.tag-input-wrap {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 6px 8px; border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); background: var(--surface);
+  cursor: text; min-height: 38px; transition: border-color 0.12s;
+}
+.tag-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(61,58,199,0.1); }
+.tag-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--green-light); color: var(--green-text);
+  border-radius: 20px; padding: 2px 8px 2px 8px; font-size: 12px; font-weight: 500;
+}
+.tag-chip button {
+  background: none; border: none; cursor: pointer; color: var(--green-text);
+  font-size: 13px; line-height: 1; padding: 0; display: flex; align-items: center;
+  opacity: 0.7;
+}
+.tag-chip button:hover { opacity: 1; }
+.settings-list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.settings-list-item:last-child { border-bottom: none; }
+
+/* Level badge for risk */
+.level-computed {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; padding: 4px 10px;
+  border-radius: var(--radius-sm); transition: all 0.2s;
+}
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-state i { font-size: 36px; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 13px; }
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: #fff; padding: 10px 16px;
+  border-radius: var(--radius-sm); font-size: 13px; z-index: 200;
+  opacity: 0; transform: translateY(8px); transition: all 0.2s;
+  pointer-events: none; display: flex; align-items: center; gap: 8px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast i { color: #9FE1CB; font-size: 15px; }
+.filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.filter-bar select, .filter-bar input {
+  padding: 6px 10px; border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); font-size: 12px; font-family: inherit;
+  background: var(--surface); color: var(--text);
+}
+.filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--accent); }
+.scrollable-table { max-height: 460px; overflow-y: auto; }
+.scrollable-table thead th { position: sticky; top: 0; z-index: 2; }
+.owner-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+.owner-chip .avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-light); color: var(--accent-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 600; flex-shrink: 0;
+}
+.action-dots {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  padding: 4px 6px; border-radius: 4px; font-size: 16px; line-height: 1;
+}
+.action-dots:hover { background: var(--bg); color: var(--text2); }
+.chart-container { position: relative; padding: 4px 0; }
+
+/* Risk matrix */
+.mx-low  { background: #C0DD97; color: #27500A; }
+.mx-med  { background: #FAC775; color: #633806; }
+.mx-high { background: #F09595; color: #791F1F; }
+.mx-vhigh{ background: #E24B4A; color: #fff; }
+.matrix-cell {
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; cursor: default;
+  transition: transform 0.1s; position: relative; height: 40px;
+}
+.matrix-cell:hover { transform: scale(1.05); z-index: 2; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 56px; }
+  .sidebar .logo-name, .sidebar-section-label, .nav-item span, .sidebar-footer .lang-toggle { display: none; }
+  .nav-item { justify-content: center; padding: 10px; }
+  .main { margin-left: 56px; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .settings-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">IB</div>
+      <div class="logo-name">In-business<span> control</span></div>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">ภาพรวม</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Dashboard</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">จัดการ</div>
+    <div class="nav-item" onclick="showPage('risk',this)">
+      <i class="ti ti-alert-triangle" aria-hidden="true"></i><span>Risk Assessment</span>
+      <span class="nav-badge" id="high-badge">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('compliance',this)">
+      <i class="ti ti-checklist" aria-hidden="true"></i><span>Compliance</span>
+    </div>
+    <div class="nav-item" onclick="showPage('incident',this)">
+      <i class="ti ti-flame" aria-hidden="true"></i><span>Incidents</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">ระบบ</div>
+    <div class="nav-item" onclick="showPage('settings',this)">
+      <i class="ti ti-settings" aria-hidden="true"></i><span>ตั้งค่าระบบ (Admin)</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
+      <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="page-sub" id="page-sub">ภาพรวมระบบควบคุมภายใน</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>Export</button>
+      <button class="btn btn-primary" onclick="openAddModal()"><i class="ti ti-plus" aria-hidden="true"></i><span id="add-btn-label">เพิ่มรายการ</span></button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page-section active" id="sec-dashboard">
+      <div class="metrics-grid">
+        <div class="metric-card danger">
+          <div class="metric-label"><i class="ti ti-alert-triangle" aria-hidden="true"></i>ความเสี่ยงสูงมาก/สูง</div>
+          <div class="metric-value" id="m-high">0</div>
+          <div class="metric-sub">ต้องดำเนินการด่วน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-list-check" aria-hidden="true"></i>Key Process ทั้งหมด</div>
+          <div class="metric-value" id="m-total">0</div>
+          <div class="metric-sub">ใน Risk Assessment</div>
+        </div>
+        <div class="metric-card success">
+          <div class="metric-label"><i class="ti ti-circle-check" aria-hidden="true"></i>Compliance ผ่าน</div>
+          <div class="metric-value" id="m-pass">0<span style="font-size:16px;font-weight:400">%</span></div>
+          <div class="metric-sub">จากรายการที่ตรวจแล้ว</div>
+        </div>
+        <div class="metric-card warning">
+          <div class="metric-label"><i class="ti ti-clock" aria-hidden="true"></i>รอดำเนินการ</div>
+          <div class="metric-value" id="m-open">0</div>
+          <div class="metric-sub">ความเสี่ยงที่ยังเปิดอยู่</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Risk Heatmap</span>
+            <span style="font-size:11px;color:var(--text3)">ผลกระทบ × โอกาสเกิด</span>
+          </div>
+          <div class="card-body"><div id="risk-matrix"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">การกระจายระดับความเสี่ยง</span></div>
+          <div class="card-body">
+            <div class="chart-container" style="height:200px"><canvas id="riskDonut"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Key Process ที่มีความเสี่ยงสูง</span>
+          <button class="btn" style="padding:4px 10px;font-size:12px" onclick="showPage('risk',document.querySelectorAll('.nav-item')[1])">ดูทั้งหมด</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Key Process</th><th>SOP</th><th>ระดับความเสี่ยง</th><th>BU Owner</th><th>IBCO</th>
+            </tr></thead>
+            <tbody id="dash-risk-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RISK ASSESSMENT -->
+    <div class="page-section" id="sec-risk">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div class="filter-bar">
+          <select id="filter-level" onchange="renderRisks()">
+            <option value="">ระดับทั้งหมด</option>
+            <option value="vhigh">สูงมาก</option>
+            <option value="high">สูง</option>
+            <option value="med">ปานกลาง</option>
+            <option value="low">ต่ำ</option>
+          </select>
+          <select id="filter-sop-risk" onchange="renderRisks()">
+            <option value="">SOP ทั้งหมด</option>
+          </select>
+          <select id="filter-bu" onchange="renderRisks()">
+            <option value="">BU ทั้งหมด</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap scrollable-table">
+          <table>
+            <thead><tr>
+              <th>BU Owner</th>
+              <th>Key Process</th>
+              <th>SOP</th>
+              <th>โอกาส</th>
+              <th>ผลกระทบ</th>
+              <th>ระดับความเสี่ยง</th>
+              <th>IBCO</th>
+              <th>IBCO Coordinator</th>
+              <th></th>
+            </tr></thead>
+            <tbody id="risk-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE -->
+    <div class="page-section" id="sec-compliance">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div class="filter-bar">
+          <select id="filter-sop" onchange="renderCompliance()">
+            <option value="">SOP ทั้งหมด</option>
+          </select>
+          <select id="filter-result" onchange="renderCompliance()">
+            <option value="">ผลทั้งหมด</option>
+            <option value="pass">ผ่าน</option>
+            <option value="fail">ไม่ผ่าน</option>
+            <option value="na">N/A</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openCompModal()">
+          <i class="ti ti-plus" aria-hidden="true"></i>เพิ่มรายการตรวจ
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap scrollable-table">
+          <table>
+            <thead><tr>
+              <th style="width:36px"></th>
+              <th>หัวข้อควบคุม</th><th>SOP อ้างอิง</th><th>ผู้รับผิดชอบ</th>
+              <th>ความถี่</th><th>ตรวจล่าสุด</th><th>ผล</th><th></th>
+            </tr></thead>
+            <tbody id="comp-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCIDENTS -->
+    <div class="page-section" id="sec-incident">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <span style="font-size:13px;color:var(--text2)">บันทึกเหตุการณ์ที่เกิดขึ้น</span>
+        <button class="btn btn-primary" onclick="openIncModal()">
+          <i class="ti ti-plus" aria-hidden="true"></i>บันทึก Incident
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>เหตุการณ์</th><th>ประเภท</th><th>ระดับความรุนแรง</th><th>วันที่</th><th>สถานะ</th><th></th>
+            </tr></thead>
+            <tbody id="inc-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS (ADMIN) -->
+    <div class="page-section" id="sec-settings">
+      <div style="margin-bottom:16px;padding:12px 16px;background:var(--accent-light);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">
+        <span style="font-size:12px;color:var(--accent-text);font-weight:500">
+          <i class="ti ti-shield-lock" aria-hidden="true"></i>
+          หน้านี้สำหรับ Admin เท่านั้น — ข้อมูลที่ register ที่นี่จะใช้ใน Risk Assessment และ Compliance
+        </span>
+      </div>
+      <div class="settings-grid">
+
+        <!-- SOP Management -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title"><i class="ti ti-file-description" aria-hidden="true" style="margin-right:6px"></i>จัดการ SOP</span>
+          </div>
+          <div class="card-body">
+            <div id="sop-list" style="margin-bottom:14px;max-height:220px;overflow-y:auto"></div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="new-sop-code" placeholder="รหัส SOP เช่น SOP-IT-01"
+                style="flex:1;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
+                onkeydown="if(event.key==='Enter') addSOP()">
+              <button class="btn btn-primary" onclick="addSOP()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+            </div>
+            <div style="margin-top:8px">
+              <input type="text" id="new-sop-name" placeholder="ชื่อ SOP (ถ้ามี)"
+                style="width:100%;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+            </div>
+          </div>
+        </div>
+
+        <!-- BU Owner Management -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title"><i class="ti ti-building" aria-hidden="true" style="margin-right:6px"></i>จัดการ BU Owner</span>
+          </div>
+          <div class="card-body">
+            <div id="bu-list" style="margin-bottom:14px;max-height:220px;overflow-y:auto"></div>
+            <div style="display:flex;gap:8px">
+              <input type="text" id="new-bu" placeholder="ชื่อ BU / แผนก"
+                style="flex:1;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
+                onkeydown="if(event.key==='Enter') addBU()">
+              <button class="btn btn-primary" onclick="addBU()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- IBCO Management -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title"><i class="ti ti-user-check" aria-hidden="true" style="margin-right:6px"></i>จัดการ IBCO (1st Line)</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Process Owner — register อีเมล + ชื่อ ระบบจะแสดงชื่อแทนอีเมล</p>
+            <div id="ibco-list" style="margin-bottom:14px;max-height:200px;overflow-y:auto"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+              <input type="text" id="new-ibco-name" placeholder="ชื่อ-นามสกุล"
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+              <input type="email" id="new-ibco-email" placeholder="email@company.com"
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
+                onkeydown="if(event.key==='Enter') addIBCO()">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="addIBCO()">
+              <i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม IBCO
+            </button>
+          </div>
+        </div>
+
+        <!-- IBCO Coordinator Management -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title"><i class="ti ti-users" aria-hidden="true" style="margin-right:6px"></i>จัดการ IBCO Coordinator (2nd Line)</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:11px;color:var(--text3);margin-bottom:10px">ทีม ERM ที่รับผิดชอบ BU — register อีเมล + ชื่อ</p>
+            <div id="coord-list" style="margin-bottom:14px;max-height:200px;overflow-y:auto"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
+              <input type="text" id="new-coord-name" placeholder="ชื่อ-นามสกุล"
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+              <input type="email" id="new-coord-email" placeholder="email@company.com"
+                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
+                onkeydown="if(event.key==='Enter') addCoord()">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="addCoord()">
+              <i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม IBCO Coordinator
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL: ADD RISK ASSESSMENT -->
+<div class="modal-backdrop" id="modal-risk">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">เพิ่มรายการ</span>
+      <button class="modal-close" onclick="closeModal('modal-risk')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+
+    <!-- 1. BU Owner -->
+    <div class="form-field">
+      <label>BU Owner *</label>
+      <div class="autocomplete-wrap" id="wrap-bu">
+        <input type="text" id="r-bu-input" placeholder="พิมพ์ชื่อ BU / แผนก..." autocomplete="off"
+          oninput="acSearch('r-bu-input','r-bu-list','buOwners','name')"
+          onfocus="acSearch('r-bu-input','r-bu-list','buOwners','name')">
+        <div class="autocomplete-list" id="r-bu-list"></div>
+        <input type="hidden" id="r-bu-val">
+      </div>
+    </div>
+
+    <!-- 2. Key Process -->
+    <div class="form-field">
+      <label>Key Process *</label>
+      <input type="text" id="r-name" placeholder="ระบุชื่อ Key Process">
+    </div>
+
+    <!-- 3. SOP -->
+    <div class="form-field">
+      <label>SOP อ้างอิง *</label>
+      <div class="autocomplete-wrap" id="wrap-sop">
+        <input type="text" id="r-sop-input" placeholder="พิมพ์รหัสหรือชื่อ SOP..." autocomplete="off"
+          oninput="acSearch('r-sop-input','r-sop-list','sops','code')"
+          onfocus="acSearch('r-sop-input','r-sop-list','sops','code')">
+        <div class="autocomplete-list" id="r-sop-list"></div>
+        <input type="hidden" id="r-sop-val">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <!-- 4. Likelihood -->
+      <div class="form-field">
+        <label>โอกาสเกิด *</label>
+        <select id="r-likelihood" onchange="computeLevel()">
+          <option value="">-- เลือก --</option>
+          <option value="1">ต่ำ (1)</option>
+          <option value="2">ปานกลาง (2)</option>
+          <option value="3">สูง (3)</option>
+          <option value="4">สูงมาก (4)</option>
+        </select>
+      </div>
+      <!-- 5. Impact -->
+      <div class="form-field">
+        <label>ผลกระทบ *</label>
+        <select id="r-impact" onchange="computeLevel()">
+          <option value="">-- เลือก --</option>
+          <option value="1">ต่ำ (1)</option>
+          <option value="2">ปานกลาง (2)</option>
+          <option value="3">สูง (3)</option>
+          <option value="4">สูงมาก (4)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 6. Computed level -->
+    <div class="form-field">
+      <label>ระดับความเสี่ยง (คำนวณอัตโนมัติ)</label>
+      <div id="r-level-display" style="padding:8px 12px;background:var(--gray-light);border-radius:var(--radius-sm);font-size:13px;color:var(--text3)">
+        — เลือกโอกาสและผลกระทบก่อน
+      </div>
+    </div>
+
+    <!-- 7. IBCO (multi) -->
+    <div class="form-field">
+      <label>IBCO</label>
+      <div class="tag-input-wrap" id="ibco-tag-wrap" onclick="document.getElementById('r-ibco-input').focus()">
+        <div class="tag-chips" id="ibco-chips"></div>
+        <div class="autocomplete-wrap" style="flex:1;min-width:140px">
+          <input type="text" id="r-ibco-input" placeholder="พิมพ์ชื่อหรืออีเมล..." autocomplete="off"
+            style="border:none;outline:none;background:transparent;font-size:13px;font-family:inherit;width:100%;padding:2px 4px"
+            oninput="acSearchMulti('r-ibco-input','r-ibco-list','ibcos')"
+            onfocus="acSearchMulti('r-ibco-input','r-ibco-list','ibcos')">
+          <div class="autocomplete-list" id="r-ibco-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. IBCO Coordinator (multi) -->
+    <div class="form-field">
+      <label>IBCO Coordinator</label>
+      <div class="tag-input-wrap" id="coord-tag-wrap" onclick="document.getElementById('r-coord-input').focus()">
+        <div class="tag-chips" id="coord-chips"></div>
+        <div class="autocomplete-wrap" style="flex:1;min-width:140px">
+          <input type="text" id="r-coord-input" placeholder="พิมพ์ชื่อหรืออีเมล..." autocomplete="off"
+            style="border:none;outline:none;background:transparent;font-size:13px;font-family:inherit;width:100%;padding:2px 4px"
+            oninput="acSearchMulti('r-coord-input','r-coord-list','coordinators')"
+            onfocus="acSearchMulti('r-coord-input','r-coord-list','coordinators')">
+          <div class="autocomplete-list" id="r-coord-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-risk')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveRisk()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD COMPLIANCE -->
+<div class="modal-backdrop" id="modal-comp">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">เพิ่มรายการตรวจสอบ</span>
+      <button class="modal-close" onclick="closeModal('modal-comp')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="form-field">
+      <label>หัวข้อควบคุม *</label>
+      <input type="text" id="c-item" placeholder="เช่น การสำรองข้อมูลประจำวัน">
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>SOP อ้างอิง</label>
+        <select id="c-sop"></select>
+      </div>
+      <div class="form-field">
+        <label>ผู้รับผิดชอบ</label>
+        <input type="text" id="c-owner" placeholder="แผนก / ชื่อ">
+      </div>
+      <div class="form-field">
+        <label>ความถี่</label>
+        <select id="c-freq">
+          <option>รายวัน</option><option>รายสัปดาห์</option>
+          <option selected>รายเดือน</option><option>รายไตรมาส</option><option>รายปี</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>ผลการตรวจ</label>
+        <select id="c-result">
+          <option value="pass">ผ่าน</option>
+          <option value="fail">ไม่ผ่าน</option>
+          <option value="na">N/A</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-comp')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveComp()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD INCIDENT -->
+<div class="modal-backdrop" id="modal-inc">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">บันทึก Incident</span>
+      <button class="modal-close" onclick="closeModal('modal-inc')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="form-field">
+      <label>รายละเอียดเหตุการณ์ *</label>
+      <input type="text" id="i-name" placeholder="อธิบายเหตุการณ์ที่เกิดขึ้น">
+    </div>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>ประเภท</label>
+        <select id="i-type">
+          <option>IT / Cybersecurity</option><option>Data Privacy</option>
+          <option>Operations</option><option>HR / People</option>
+          <option>Finance</option><option>Physical Security</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>ระดับความรุนแรง</label>
+        <select id="i-severity">
+          <option value="vhigh">สูงมาก</option>
+          <option value="high">สูง</option>
+          <option value="med" selected>ปานกลาง</option>
+          <option value="low">ต่ำ</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>วันที่เกิดเหตุ</label>
+        <input type="date" id="i-date">
+      </div>
+      <div class="form-field">
+        <label>สถานะ</label>
+        <select id="i-status">
+          <option value="open">กำลังสอบสวน</option>
+          <option value="inreview">อยู่ระหว่างแก้ไข</option>
+          <option value="closed">ปิดแล้ว</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-inc')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveInc()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check" aria-hidden="true"></i><span id="toast-msg"></span></div>
+
+<script>
+// ── Master data (admin-managed) ────────────────────────────────────
+let sops = [
+  {code:'SOP-IT-01', name:'IT Security & Access Control'},
+  {code:'SOP-HR-02', name:'Human Resource Management'},
+  {code:'SOP-FIN-03', name:'Financial Reporting & Control'},
+];
+let buOwners = [
+  {name:'IT Department'}, {name:'HR Department'}, {name:'Finance Department'}, {name:'Legal Department'},
+];
+let ibcos = [
+  {name:'สมชาย ใจดี', email:'somchai@company.com'},
+  {name:'วิภา รักงาน',  email:'wipa@company.com'},
+];
+let coordinators = [
+  {name:'ณัฐพล ERM', email:'nathapol.erm@company.com'},
+  {name:'พิมพ์ใจ ERM', email:'pimjai.erm@company.com'},
+];
+
+// ── Risk data ──────────────────────────────────────────────────────
+let risks = [
+  {id:1, name:'การจัดการสิทธิ์เข้าถึงระบบ', sop:'SOP-IT-01', likelihood:4, impact:4, bu:'IT Department', ibco:['สมชาย ใจดี'], coord:['ณัฐพล ERM']},
+  {id:2, name:'การสำรองและกู้คืนข้อมูล',    sop:'SOP-IT-01', likelihood:3, impact:4, bu:'IT Department', ibco:['สมชาย ใจดี'], coord:['ณัฐพล ERM','พิมพ์ใจ ERM']},
+  {id:3, name:'การประเมินผลพนักงานประจำปี',  sop:'SOP-HR-02', likelihood:2, impact:3, bu:'HR Department',  ibco:['วิภา รักงาน'],  coord:['พิมพ์ใจ ERM']},
+  {id:4, name:'การปิดบัญชีประจำเดือน',        sop:'SOP-FIN-03',likelihood:2, impact:2, bu:'Finance Department', ibco:['วิภา รักงาน'], coord:['พิมพ์ใจ ERM']},
+];
+let nextRiskId = 5;
+
+let compliance = [
+  {id:1, item:'การสำรองข้อมูลประจำวัน',     sop:'SOP-IT-01',  owner:'IT Department',      freq:'รายวัน',    date:'2024-05-30', result:'pass'},
+  {id:2, item:'การทบทวนสิทธิ์ผู้ใช้งาน',    sop:'SOP-IT-01',  owner:'IT Department',      freq:'รายเดือน', date:'2024-05-15', result:'fail'},
+  {id:3, item:'การประเมินผลพนักงาน',          sop:'SOP-HR-02',  owner:'HR Department',      freq:'รายปี',     date:'2024-04-28', result:'pass'},
+  {id:4, item:'การตรวจสอบงบการเงิน',          sop:'SOP-FIN-03', owner:'Finance Department', freq:'รายเดือน', date:'2024-05-20', result:'na'},
+];
+let nextCompId = 5;
+
+let incidents = [
+  {id:1, name:'พบ phishing email หลอกพนักงาน', type:'IT / Cybersecurity', severity:'high', date:'2024-05-28', status:'inreview'},
+];
+let nextIncId = 2;
+
+let lang = 'th';
+let currentPage = 'dashboard';
+let donutChart = null;
+const today = new Date().toISOString().split('T')[0];
+
+// ── Risk level matrix (4×4) ────────────────────────────────────────
+// rows = impact (1-4), cols = likelihood (1-4)
+const RISK_MATRIX = [
+//  L=1      L=2      L=3      L=4
+  ['low',   'low',   'med',   'high'],   // I=1
+  ['low',   'med',   'high',  'high'],   // I=2
+  ['med',   'high',  'vhigh', 'vhigh'],  // I=3
+  ['high',  'high',  'vhigh', 'vhigh'],  // I=4
+];
+
+function getLevel(impact, likelihood) {
+  if (!impact || !likelihood) return null;
+  return RISK_MATRIX[impact-1][likelihood-1];
+}
+
+const LEVEL_LABEL_TH = {vhigh:'สูงมาก', high:'สูง', med:'ปานกลาง', low:'ต่ำ'};
+const LEVEL_LABEL_EN = {vhigh:'Very High', high:'High', med:'Medium', low:'Low'};
+const LEVEL_CLASS    = {vhigh:'badge-vhigh', high:'badge-high', med:'badge-med', low:'badge-low'};
+const LEVEL_COLOR    = {vhigh:'#E24B4A', high:'#F09595', med:'#FAC775', low:'#C0DD97'};
+const LIKELIHOOD_LABEL = {1:'ต่ำ (1)', 2:'ปานกลาง (2)', 3:'สูง (3)', 4:'สูงมาก (4)'};
+const IMPACT_LABEL     = {1:'ต่ำ (1)', 2:'ปานกลาง (2)', 3:'สูง (3)', 4:'สูงมาก (4)'};
+
+function levelBadge(lv) {
+  if (!lv) return '<span style="color:var(--text3)">—</span>';
+  const lbl = lang === 'th' ? LEVEL_LABEL_TH[lv] : LEVEL_LABEL_EN[lv];
+  return `<span class="badge ${LEVEL_CLASS[lv]}">${lbl}</span>`;
+}
+
+// ── Multi-select tag autocomplete ─────────────────────────────────
+let selectedIbcos = [];   // array of names
+let selectedCoords = [];  // array of names
+
+function acSearchMulti(inputId, listId, dataKey) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  const q = input.value.trim().toLowerCase();
+  const data = {ibcos, coordinators}[dataKey];
+  const selected = dataKey === 'ibcos' ? selectedIbcos : selectedCoords;
+  const filtered = (q ? data.filter(d =>
+    d.name.toLowerCase().includes(q) || (d.email||'').toLowerCase().includes(q)
+  ) : data).filter(d => !selected.includes(d.name));
+
+  document.querySelectorAll('.autocomplete-list').forEach(l => {
+    if (l.id !== listId) l.classList.remove('open');
+  });
+
+  if (!filtered.length) { list.classList.remove('open'); return; }
+  list.innerHTML = filtered.map(d =>
+    `<div class="autocomplete-item"
+      onmousedown="event.preventDefault(); addTag('${dataKey}','${d.name.replace(/'/g,"\\'")}','${inputId}','${listId}')">
+      <div>${d.name}</div><div class="ac-sub">${d.email||''}</div>
+    </div>`
+  ).join('');
+  list.classList.add('open');
+}
+
+function addTag(dataKey, name, inputId, listId) {
+  const arr     = dataKey === 'ibcos' ? selectedIbcos : selectedCoords;
+  const chipsId = dataKey === 'ibcos' ? 'ibco-chips'  : 'coord-chips';
+  if (!arr.includes(name)) { arr.push(name); renderTagChips(dataKey, chipsId); }
+  document.getElementById(inputId).value = '';
+  document.getElementById(listId).classList.remove('open');
+}
+
+function removeTag(dataKey, name) {
+  if (dataKey === 'ibcos')  selectedIbcos  = selectedIbcos.filter(n => n !== name);
+  else                      selectedCoords = selectedCoords.filter(n => n !== name);
+  renderTagChips(dataKey, dataKey === 'ibcos' ? 'ibco-chips' : 'coord-chips');
+}
+
+function renderTagChips(dataKey, chipsId) {
+  const arr = dataKey === 'ibcos' ? selectedIbcos : selectedCoords;
+  document.getElementById(chipsId).innerHTML = arr.map(name =>
+    `<span class="tag-chip">${name}
+      <button type="button" onmousedown="event.preventDefault(); removeTag('${dataKey}','${name.replace(/'/g,"\\'")}')">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </span>`
+  ).join('');
+}
+
+function acSearch(inputId, listId, dataKey, field) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  const q = input.value.trim().toLowerCase();
+  const data = {sops, buOwners, ibcos, coordinators}[dataKey];
+  const filtered = q ? data.filter(d =>
+    (d[field]||'').toLowerCase().includes(q) ||
+    (d.email||'').toLowerCase().includes(q) ||
+    (d.name||'').toLowerCase().includes(q)
+  ) : data;
+
+  // Close all other lists first
+  document.querySelectorAll('.autocomplete-list').forEach(l => {
+    if (l.id !== listId) l.classList.remove('open');
+  });
+
+  if (!filtered.length) { list.classList.remove('open'); return; }
+
+  const hiddenId = inputId.replace('-input', '-val');
+  list.innerHTML = filtered.map(d => {
+    let label, sub;
+    if (dataKey === 'sops')          { label = d.code; sub = d.name || ''; }
+    else if (dataKey === 'buOwners') { label = d.name; sub = ''; }
+    else                             { label = d.name; sub = d.email || ''; }
+    // Use mousedown (fires before blur) to select
+    return `<div class="autocomplete-item"
+      onmousedown="event.preventDefault(); acSelect('${inputId}','${listId}','${label.replace(/'/g,"\\'")}','${hiddenId}')">
+      <div>${label}</div>${sub ? `<div class="ac-sub">${sub}</div>` : ''}
+    </div>`;
+  }).join('');
+  list.classList.add('open');
+  _acActive = list;
+}
+
+function acSelect(inputId, listId, label, hiddenId) {
+  document.getElementById(inputId).value  = label;
+  document.getElementById(hiddenId).value = label;
+  document.getElementById(listId).classList.remove('open');
+  _acActive = null;
+}
+
+// Close autocomplete when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.autocomplete-wrap')) {
+    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('open'));
+  }
+});
+
+// ── Compute level live in modal ────────────────────────────────────
+function computeLevel() {
+  const imp = +document.getElementById('r-impact').value;
+  const lik = +document.getElementById('r-likelihood').value;
+  const el  = document.getElementById('r-level-display');
+  if (!imp || !lik) {
+    el.style.background = 'var(--gray-light)';
+    el.style.color = 'var(--text3)';
+    el.textContent = '— เลือกโอกาสและผลกระทบก่อน';
+    return;
+  }
+  const lv = getLevel(imp, lik);
+  const lbl = LEVEL_LABEL_TH[lv];
+  const colors = {vhigh:'#FCEBEB', high:'#FFF0F0', med:'#FAEEDA', low:'#E1F5EE'};
+  const texts  = {vhigh:'#501313', high:'var(--red-text)', med:'var(--amber-text)', low:'var(--green-text)'};
+  el.style.background = colors[lv];
+  el.style.color = texts[lv];
+  el.style.fontWeight = '600';
+  el.textContent = '● ' + lbl;
+}
+
+// ── Save risk ──────────────────────────────────────────────────────
+function saveRisk() {
+  const name = document.getElementById('r-name').value.trim();
+  const sop  = document.getElementById('r-sop-val').value || document.getElementById('r-sop-input').value.trim();
+  const imp  = +document.getElementById('r-impact').value;
+  const lik  = +document.getElementById('r-likelihood').value;
+  const bu   = document.getElementById('r-bu-val').value || document.getElementById('r-bu-input').value.trim();
+  if (!name) { document.getElementById('r-name').focus(); showToast('กรุณาระบุชื่อ Key Process'); return; }
+  if (!sop)  { document.getElementById('r-sop-input').focus(); showToast('กรุณาเลือก SOP'); return; }
+  if (!imp || !lik) { showToast('กรุณาเลือกโอกาสและผลกระทบ'); return; }
+  if (!bu)   { document.getElementById('r-bu-input').focus(); showToast('กรุณาระบุ BU Owner'); return; }
+  risks.push({
+    id: nextRiskId++, name, sop,
+    likelihood: lik, impact: imp, bu,
+    ibco:  selectedIbcos.length  ? [...selectedIbcos]  : [],
+    coord: selectedCoords.length ? [...selectedCoords] : [],
+  });
+  closeModal('modal-risk');
+  renderRisks();
+  updateDashMetrics();
+  showToast('บันทึก Key Process แล้ว');
+}
+
+function deleteRisk(id) {
+  risks = risks.filter(r => r.id !== id);
+  renderRisks(); updateDashMetrics();
+  showToast('ลบแล้ว');
+}
+
+// ── Render Risk table ──────────────────────────────────────────────
+function renderRisks() {
+  const lvlF = document.getElementById('filter-level')?.value || '';
+  const sopF = document.getElementById('filter-sop-risk')?.value || '';
+  const buF  = document.getElementById('filter-bu')?.value || '';
+  const q    = (document.getElementById('search-risk')?.value || '').toLowerCase();
+  let rows = risks.filter(r => {
+    const lv = getLevel(r.impact, r.likelihood);
+    if (lvlF && lv !== lvlF) return false;
+    if (sopF && r.sop !== sopF) return false;
+    if (buF  && r.bu  !== buF)  return false;
+    if (q && !r.name.toLowerCase().includes(q) && !r.sop.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const body = document.getElementById('risk-body');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-mood-empty" aria-hidden="true"></i><p>ยังไม่มี Key Process — กด "เพิ่ม Key Process" เพื่อเริ่ม</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(r => {
+    const lv = getLevel(r.impact, r.likelihood);
+    return `<tr>
+      <td>${ownerChip(r.bu)}</td>
+      <td style="font-weight:500;max-width:200px">${r.name}</td>
+      <td><span class="sop-pill">${r.sop}</span></td>
+      <td><span style="font-size:12px">${LIKELIHOOD_LABEL[r.likelihood]||r.likelihood}</span></td>
+      <td><span style="font-size:12px">${IMPACT_LABEL[r.impact]||r.impact}</span></td>
+      <td>${levelBadge(lv)}</td>
+      <td>${personChip(r.ibco, ibcos)}</td>
+      <td>${personChip(r.coord, coordinators)}</td>
+      <td><button class="action-dots" onclick="deleteRisk(${r.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+    </tr>`;
+  }).join('');
+  updateHighBadge();
+}
+
+// ── Chip helpers ───────────────────────────────────────────────────
+function ownerChip(name) {
+  if (!name || name === '—') return '<span style="color:var(--text3)">—</span>';
+  const init = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  return `<div class="owner-chip"><div class="avatar">${init}</div>${name}</div>`;
+}
+function personChip(nameOrArr, list) {
+  const names = Array.isArray(nameOrArr) ? nameOrArr : (nameOrArr && nameOrArr !== '—' ? [nameOrArr] : []);
+  if (!names.length) return '<span style="color:var(--text3)">—</span>';
+  return names.map(name => {
+    const found = list.find(p => p.name === name || p.email === name);
+    const display = found ? found.name : name;
+    const init = display.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    const email = found ? found.email : '';
+    return `<div class="owner-chip" title="${email}" style="margin-bottom:2px"><div class="avatar" style="background:var(--green-light);color:var(--green-text)">${init}</div>${display}</div>`;
+  }).join('');
+}
+
+// ── Compliance ─────────────────────────────────────────────────────
+function renderCompliance() {
+  const sopF = document.getElementById('filter-sop')?.value || '';
+  const resF = document.getElementById('filter-result')?.value || '';
+  let rows = compliance.filter(c => {
+    if (sopF && c.sop !== sopF) return false;
+    if (resF && c.result !== resF) return false;
+    return true;
+  });
+  const body = document.getElementById('comp-body');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="ti ti-mood-empty" aria-hidden="true"></i><p>ไม่พบรายการ</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(c => `<tr>
+    <td><i class="ti ti-${c.result==='pass'?'circle-check':c.result==='fail'?'circle-x':'minus'}"
+      style="color:${c.result==='pass'?'var(--green)':c.result==='fail'?'var(--red)':'var(--text3)'};font-size:16px" aria-hidden="true"></i></td>
+    <td style="font-weight:500">${c.item}</td>
+    <td><span class="sop-pill">${c.sop}</span></td>
+    <td>${ownerChip(c.owner)}</td>
+    <td style="font-size:12px;color:var(--text2)">${c.freq}</td>
+    <td style="font-size:12px;color:var(--text2)">${c.date}</td>
+    <td><span class="badge badge-${c.result}">${c.result==='pass'?'ผ่าน':c.result==='fail'?'ไม่ผ่าน':'N/A'}</span></td>
+    <td><button class="action-dots" onclick="deleteComp(${c.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+
+function saveComp() {
+  const item = document.getElementById('c-item').value.trim();
+  if (!item) { document.getElementById('c-item').focus(); return; }
+  compliance.push({
+    id: nextCompId++, item,
+    sop: document.getElementById('c-sop').value,
+    owner: document.getElementById('c-owner').value || '—',
+    freq: document.getElementById('c-freq').value,
+    date: today,
+    result: document.getElementById('c-result').value
+  });
+  closeModal('modal-comp'); renderCompliance(); updateDashMetrics();
+  showToast('บันทึกรายการตรวจแล้ว');
+}
+function deleteComp(id) {
+  compliance = compliance.filter(c => c.id !== id);
+  renderCompliance(); updateDashMetrics(); showToast('ลบแล้ว');
+}
+
+// ── Incidents ──────────────────────────────────────────────────────
+function renderIncidents() {
+  const body = document.getElementById('inc-body');
+  if (!incidents.length) {
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="ti ti-shield-check" aria-hidden="true"></i><p>ยังไม่มี Incident ที่บันทึก</p></div></td></tr>`;
+    return;
+  }
+  const stLbl = {open:'กำลังสอบสวน', inreview:'อยู่ระหว่างแก้ไข', closed:'ปิดแล้ว'};
+  const stCls = {open:'badge-open', inreview:'badge-inreview', closed:'badge-closed'};
+  body.innerHTML = incidents.map(i => `<tr>
+    <td style="font-weight:500">${i.name}</td>
+    <td style="font-size:12px;color:var(--text2)">${i.type}</td>
+    <td>${levelBadge(i.severity)}</td>
+    <td style="font-size:12px;color:var(--text2)">${i.date}</td>
+    <td><span class="badge ${stCls[i.status]}">${stLbl[i.status]}</span></td>
+    <td><button class="action-dots" onclick="deleteInc(${i.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+
+function saveInc() {
+  const name = document.getElementById('i-name').value.trim();
+  if (!name) { document.getElementById('i-name').focus(); return; }
+  incidents.push({
+    id: nextIncId++, name,
+    type: document.getElementById('i-type').value,
+    severity: document.getElementById('i-severity').value,
+    date: document.getElementById('i-date').value || today,
+    status: document.getElementById('i-status').value
+  });
+  closeModal('modal-inc'); renderIncidents(); showToast('บันทึก Incident แล้ว');
+}
+function deleteInc(id) {
+  incidents = incidents.filter(i => i.id !== id);
+  renderIncidents(); showToast('ลบแล้ว');
+}
+
+// ── Settings ───────────────────────────────────────────────────────
+function renderSettings() {
+  // SOPs
+  document.getElementById('sop-list').innerHTML = sops.length ? sops.map(s =>
+    `<div class="settings-list-item">
+      <div><span class="sop-pill">${s.code}</span> <span style="font-size:12px;color:var(--text2);margin-left:6px">${s.name||''}</span></div>
+      <button class="action-dots" onclick="removeSOP('${s.code}')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี SOP</p>';
+
+  // BU Owners
+  document.getElementById('bu-list').innerHTML = buOwners.length ? buOwners.map(b =>
+    `<div class="settings-list-item">
+      ${ownerChip(b.name)}
+      <button class="action-dots" onclick="removeBU('${b.name}')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี BU</p>';
+
+  // IBCOs
+  document.getElementById('ibco-list').innerHTML = ibcos.length ? ibcos.map(p =>
+    `<div class="settings-list-item">
+      <div>${personChip(p.name, ibcos)} <span style="font-size:11px;color:var(--text3)">${p.email}</span></div>
+      <button class="action-dots" onclick="removeIBCO('${p.email}')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี IBCO</p>';
+
+  // Coordinators
+  document.getElementById('coord-list').innerHTML = coordinators.length ? coordinators.map(p =>
+    `<div class="settings-list-item">
+      <div>${personChip(p.name, coordinators)} <span style="font-size:11px;color:var(--text3)">${p.email}</span></div>
+      <button class="action-dots" onclick="removeCoord('${p.email}')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี Coordinator</p>';
+
+  refreshAllDropdowns();
+}
+
+function addSOP() {
+  const code = document.getElementById('new-sop-code').value.trim().toUpperCase();
+  const name = document.getElementById('new-sop-name').value.trim();
+  if (!code || sops.find(s=>s.code===code)) { showToast('รหัส SOP ซ้ำหรือว่างเปล่า'); return; }
+  sops.push({code, name});
+  document.getElementById('new-sop-code').value = '';
+  document.getElementById('new-sop-name').value = '';
+  renderSettings(); showToast('เพิ่ม SOP แล้ว');
+}
+function removeSOP(code) { sops = sops.filter(s=>s.code!==code); renderSettings(); showToast('ลบ SOP แล้ว'); }
+function addBU() {
+  const name = document.getElementById('new-bu').value.trim();
+  if (!name || buOwners.find(b=>b.name===name)) { showToast('ชื่อ BU ซ้ำหรือว่างเปล่า'); return; }
+  buOwners.push({name});
+  document.getElementById('new-bu').value = '';
+  renderSettings(); showToast('เพิ่ม BU แล้ว');
+}
+function removeBU(name) { buOwners = buOwners.filter(b=>b.name!==name); renderSettings(); }
+function addIBCO() {
+  const name  = document.getElementById('new-ibco-name').value.trim();
+  const email = document.getElementById('new-ibco-email').value.trim();
+  if (!name || !email) { showToast('กรุณากรอกชื่อและอีเมล'); return; }
+  if (ibcos.find(p=>p.email===email)) { showToast('อีเมลนี้มีอยู่แล้ว'); return; }
+  ibcos.push({name, email});
+  document.getElementById('new-ibco-name').value = '';
+  document.getElementById('new-ibco-email').value = '';
+  renderSettings(); showToast('เพิ่ม IBCO แล้ว');
+}
+function removeIBCO(email) { ibcos = ibcos.filter(p=>p.email!==email); renderSettings(); }
+function addCoord() {
+  const name  = document.getElementById('new-coord-name').value.trim();
+  const email = document.getElementById('new-coord-email').value.trim();
+  if (!name || !email) { showToast('กรุณากรอกชื่อและอีเมล'); return; }
+  if (coordinators.find(p=>p.email===email)) { showToast('อีเมลนี้มีอยู่แล้ว'); return; }
+  coordinators.push({name, email});
+  document.getElementById('new-coord-name').value = '';
+  document.getElementById('new-coord-email').value = '';
+  renderSettings(); showToast('เพิ่ม IBCO Coordinator แล้ว');
+}
+function removeCoord(email) { coordinators = coordinators.filter(p=>p.email!==email); renderSettings(); }
+
+function refreshAllDropdowns() {
+  ['filter-sop-risk','filter-sop','c-sop'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    const hasAll = id !== 'c-sop';
+    el.innerHTML = (hasAll ? `<option value="">SOP ทั้งหมด</option>` : '') +
+      sops.map(s=>`<option value="${s.code}" ${cur===s.code?'selected':''}>${s.code}${s.name?' — '+s.name:''}</option>`).join('');
+  });
+  ['filter-bu'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    el.innerHTML = `<option value="">BU ทั้งหมด</option>` +
+      buOwners.map(b=>`<option value="${b.name}" ${cur===b.name?'selected':''}>${b.name}</option>`).join('');
+  });
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────
+function updateDashMetrics() {
+  const highCount = risks.filter(r => ['high','vhigh'].includes(getLevel(r.impact, r.likelihood))).length;
+  const openCount = risks.filter(r => getLevel(r.impact, r.likelihood) !== 'low').length;
+  const passArr   = compliance.filter(c => c.result !== 'na');
+  const passPct   = passArr.length ? Math.round(compliance.filter(c=>c.result==='pass').length / passArr.length * 100) : 0;
+  document.getElementById('m-high').textContent = highCount;
+  document.getElementById('m-total').textContent = risks.length;
+  document.getElementById('m-pass').innerHTML = passPct + '<span style="font-size:16px;font-weight:400">%</span>';
+  document.getElementById('m-open').textContent = openCount;
+  updateHighBadge();
+}
+function updateHighBadge() {
+  const n = risks.filter(r => ['high','vhigh'].includes(getLevel(r.impact, r.likelihood))).length;
+  const b = document.getElementById('high-badge');
+  b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+}
+
+function renderDashboard() {
+  updateDashMetrics();
+  renderDashRisks();
+  renderMatrix();
+  renderDonut();
+}
+
+function renderDashRisks() {
+  const top = [...risks]
+    .sort((a,b) => {
+      const order = {vhigh:4, high:3, med:2, low:1};
+      return (order[getLevel(b.impact,b.likelihood)]||0) - (order[getLevel(a.impact,a.likelihood)]||0);
+    })
+    .filter(r => ['high','vhigh'].includes(getLevel(r.impact,r.likelihood)))
+    .slice(0,6);
+  const body = document.getElementById('dash-risk-body');
+  if (!top.length) {
+    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">ไม่มีความเสี่ยงระดับสูง</td></tr>`;
+    return;
+  }
+  body.innerHTML = top.map(r => `<tr>
+    <td style="font-weight:500;font-size:13px">${r.name}</td>
+    <td><span class="sop-pill">${r.sop}</span></td>
+    <td>${levelBadge(getLevel(r.impact,r.likelihood))}</td>
+    <td>${ownerChip(r.bu)}</td>
+    <td>${personChip(r.ibco, ibcos)}</td>
+  </tr>`).join('');
+}
+
+function renderMatrix() {
+  const wrap = document.getElementById('risk-matrix');
+  const levelLabels = ['ต่ำ(1)','ปานกลาง(2)','สูง(3)','สูงมาก(4)'];
+  const counts = {};
+  risks.forEach(r => { const k = `${r.impact},${r.likelihood}`; counts[k] = (counts[k]||0)+1; });
+
+  let html = `<div style="display:flex;gap:8px;align-items:flex-end">
+  <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:24px">
+    <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);height:100%;display:flex;align-items:center;margin-bottom:4px">ผลกระทบ</div>
+  </div>
+  <div style="flex:1">
+    <div style="display:grid;grid-template-columns:50px repeat(4,1fr);gap:3px;margin-bottom:3px">`;
+
+  for (let i = 4; i >= 1; i--) {
+    html += `<div style="display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:10px;font-weight:500;color:var(--text2)">${levelLabels[i-1]}</div>`;
+    for (let j = 1; j <= 4; j++) {
+      const lv  = getLevel(i,j);
+      const cnt = counts[`${i},${j}`] || 0;
+      const cls = {vhigh:'mx-vhigh', high:'mx-high', med:'mx-med', low:'mx-low'}[lv];
+      html += `<div class="matrix-cell ${cls}" title="ผลกระทบ ${levelLabels[i-1]} × โอกาส ${levelLabels[j-1]} = ${LEVEL_LABEL_TH[lv]}">
+        ${cnt > 0 ? `<span style="font-size:14px;font-weight:700">${cnt}</span>` : ''}
+      </div>`;
+    }
+  }
+  html += `</div>
+    <div style="display:grid;grid-template-columns:50px repeat(4,1fr);gap:3px">
+      <div></div>
+      ${levelLabels.map(l=>`<div style="text-align:center;font-size:10px;color:var(--text3);padding-top:4px">${l}</div>`).join('')}
+    </div>
+    <div style="text-align:center;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);margin-top:4px;padding-left:50px">โอกาสเกิด</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;padding-left:50px">
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#C0DD97"></div>ต่ำ</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#FAC775"></div>ปานกลาง</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#F09595"></div>สูง</div>
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#E24B4A"></div>สูงมาก</div>
+    </div>
+  </div></div>`;
+  wrap.innerHTML = html;
+}
+
+function renderDonut() {
+  const counts = {vhigh:0, high:0, med:0, low:0};
+  risks.forEach(r => { const lv = getLevel(r.impact,r.likelihood); if(lv) counts[lv]++; });
+  const ctx = document.getElementById('riskDonut').getContext('2d');
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['สูงมาก','สูง','ปานกลาง','ต่ำ'],
+      datasets: [{
+        data: [counts.vhigh, counts.high, counts.med, counts.low],
+        backgroundColor: ['#E24B4A','#F09595','#FAC775','#C0DD97'],
+        borderWidth: 0, hoverOffset: 6
+      }]
+    },
+    options: {
+      cutout: '65%',
+      plugins: {
+        legend: { position:'bottom', labels:{ boxWidth:10, padding:14,
+          font:{size:12, family:"'IBM Plex Sans Thai','IBM Plex Sans',sans-serif"}
+        }}
+      },
+      responsive:true, maintainAspectRatio:true
+    }
+  });
+}
+
+// ── Navigation ─────────────────────────────────────────────────────
+const PAGE_META = {
+  dashboard:  {title:'Dashboard',       sub:'ภาพรวมระบบควบคุมภายใน'},
+  risk:       {title:'Risk Assessment', sub:'ประเมินและติดตามความเสี่ยงของ Key Process'},
+  compliance: {title:'Compliance',      sub:'ตรวจสอบการปฏิบัติตาม SOP'},
+  incident:   {title:'Incidents',       sub:'บันทึกและติดตามเหตุการณ์'},
+  settings:   {title:'ตั้งค่าระบบ (Admin)', sub:'จัดการ SOP, BU, IBCO, และ Coordinator'},
+};
+const ADD_LABEL = {
+  dashboard:'เพิ่มรายการ', risk:'เพิ่มรายการ',
+  compliance:'เพิ่มรายการตรวจ', incident:'บันทึก Incident', settings:'',
+};
+
+function showPage(page, el) {
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+page).classList.add('active');
+  if (el) el.classList.add('active');
+  currentPage = page;
+  const m = PAGE_META[page];
+  document.getElementById('page-title').textContent = m.title;
+  document.getElementById('page-sub').textContent   = m.sub;
+  document.getElementById('add-btn-label').textContent = ADD_LABEL[page] || 'เพิ่มรายการ';
+
+  if (page==='dashboard')  renderDashboard();
+  if (page==='risk')       { refreshAllDropdowns(); renderRisks(); }
+  if (page==='compliance') { refreshAllDropdowns(); renderCompliance(); }
+  if (page==='incident')   renderIncidents();
+  if (page==='settings')   renderSettings();
+}
+
+function openAddModal() {
+  if (currentPage==='compliance') openCompModal();
+  else if (currentPage==='incident') openIncModal();
+  else openRiskModal();
+}
+function openRiskModal() {
+  ['r-name','r-sop-input','r-sop-val','r-bu-input','r-bu-val','r-ibco-input','r-coord-input'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('r-impact').value = '';
+  document.getElementById('r-likelihood').value = '';
+  const dl = document.getElementById('r-level-display');
+  dl.style.background = 'var(--gray-light)'; dl.style.color = 'var(--text3)';
+  dl.style.fontWeight = '400'; dl.textContent = '— เลือกโอกาสและผลกระทบก่อน';
+  // Reset multi-select
+  selectedIbcos = []; selectedCoords = [];
+  renderTagChips('ibcos',  'ibco-chips');
+  renderTagChips('coords', 'coord-chips');
+  document.getElementById('modal-risk').classList.add('open');
+}
+function openCompModal() { document.getElementById('modal-comp').classList.add('open'); }
+function openIncModal()  { document.getElementById('i-date').value = today; document.getElementById('modal-inc').classList.add('open'); }
+function closeModal(id)  { document.getElementById(id).classList.remove('open'); }
+
+// ── Language toggle ────────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-th').classList.toggle('active', l==='th');
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  if (currentPage==='risk') renderRisks();
+  if (currentPage==='dashboard') renderDashboard();
+}
+
+// ── Export CSV ─────────────────────────────────────────────────────
+function exportCSV() {
+  let rows, filename;
+  if (currentPage==='risk' || currentPage==='dashboard') {
+    rows = [['BU Owner','Key Process','SOP','โอกาส','ผลกระทบ','ระดับ','IBCO','IBCO Coordinator']];
+    risks.forEach(r => rows.push([
+      r.bu, r.name, r.sop, r.likelihood, r.impact,
+      LEVEL_LABEL_TH[getLevel(r.impact,r.likelihood)]||'',
+      (r.ibco||[]).join(', '), (r.coord||[]).join(', ')
+    ]));
+    filename = 'risk_assessment.csv';
+  } else if (currentPage==='compliance') {
+    rows = [['หัวข้อ','SOP','ผู้รับผิดชอบ','ความถี่','วันที่','ผล']];
+    compliance.forEach(c => rows.push([c.item, c.sop, c.owner, c.freq, c.date, c.result]));
+    filename = 'compliance.csv';
+  } else { showToast('ไม่มีข้อมูลให้ export'); return; }
+  const bom = '\uFEFF';
+  const csv = bom + rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = filename; a.click();
+  showToast('Export สำเร็จ');
+}
+
+// ── Toast ──────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── Close modal on backdrop click ─────────────────────────────────
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => { if(e.target===b) b.classList.remove('open'); });
+});
+
+// ── Init ───────────────────────────────────────────────────────────
+refreshAllDropdowns();
+renderDashboard();
+updateHighBadge();
+</script>
+</body>
+</html>
