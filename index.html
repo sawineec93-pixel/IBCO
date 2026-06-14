@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root {
   --bg: #F7F6F3;
@@ -94,12 +94,12 @@ body {
 .lang-btn.active { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--shadow); }
 .topbar {
   background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
-  position: sticky; top: 0; z-index: 5;
+  padding: 10px 28px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 5; min-height: 0;
 }
-.page-title { font-size: 16px; font-weight: 600; }
-.page-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
-.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.page-title { font-size: 15px; font-weight: 600; }
+.page-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px;
@@ -130,7 +130,7 @@ body {
 .card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
 .card-title { font-size: 13.5px; font-weight: 600; }
 .card-body { padding: 18px; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-2, .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th {
@@ -307,10 +307,59 @@ tbody tr:hover { background: var(--bg); }
   .grid-2, .settings-grid { grid-template-columns: 1fr; }
   .form-grid { grid-template-columns: 1fr; }
 }
+
+/* Role selection page */
+.role-page {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+}
+.role-page-logo {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 48px;
+}
+.role-page-logo .logo-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600;
+}
+.role-page-logo .logo-text { font-size: 20px; font-weight: 600; }
+.role-page-logo .logo-text span { color: var(--text2); font-weight: 400; }
+.role-page h2 { font-size: 15px; font-weight: 500; color: var(--text2); margin-bottom: 28px; }
+.role-cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.role-card {
+  width: 200px; padding: 28px 20px; text-align: center;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius); cursor: pointer;
+  transition: all 0.15s; box-shadow: var(--shadow);
+}
+.role-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(61,58,199,0.12); }
+.role-card i { font-size: 32px; color: var(--accent); margin-bottom: 14px; display: block; }
+.role-card .role-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.role-card .role-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.role-card.ibco i { color: var(--green); }
+.role-card.bu i { color: var(--amber); }
+.role-card.coord i { color: var(--accent); }
+
+/* Role switcher pills */
+.role-switcher-wrap { display: flex; gap: 2px; background: var(--bg); border-radius: var(--radius-sm); padding: 2px; }
+.role-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 5px; font-size: 12px; font-family: inherit;
+  cursor: pointer; border: none; background: transparent; color: var(--text2);
+  transition: all 0.12s; white-space: nowrap;
+}
+.role-pill i { font-size: 13px; }
+.role-pill:hover { background: var(--surface); color: var(--text); }
+.role-pill.active { background: var(--surface); color: var(--accent-text); font-weight: 500; box-shadow: var(--shadow); border: 0.5px solid var(--border); }
+.role-pill.active i { color: var(--accent); }
 </style>
 </head>
 <body>
-<div class="layout">
+<div class="layout" id="main-layout">
 
 <!-- Sidebar -->
 <nav class="sidebar">
@@ -330,25 +379,19 @@ tbody tr:hover { background: var(--bg); }
     <div class="sidebar-section-label">จัดการ</div>
     <div class="nav-item" onclick="showPage('risk',this)">
       <i class="ti ti-alert-triangle" aria-hidden="true"></i><span>Risk Assessment</span>
-      <span class="nav-badge" id="high-badge">0</span>
     </div>
-    <div class="nav-item" onclick="showPage('compliance',this)">
-      <i class="ti ti-checklist" aria-hidden="true"></i><span>Compliance</span>
+    <div class="nav-item" onclick="showPage('control',this)">
+      <i class="ti ti-clipboard-check" aria-hidden="true"></i><span>Control Testing</span>
     </div>
-    <div class="nav-item" onclick="showPage('incident',this)">
-      <i class="ti ti-flame" aria-hidden="true"></i><span>Incidents</span>
+    <div class="nav-item" onclick="showPage('pending_ca',this)">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i><span>Open Action Items</span>
+      <span class="nav-badge" id="finding-badge" style="display:none">0</span>
     </div>
   </div>
   <div class="sidebar-section">
     <div class="sidebar-section-label">ระบบ</div>
-    <div class="nav-item" onclick="showPage('settings',this)">
-      <i class="ti ti-settings" aria-hidden="true"></i><span>ตั้งค่าระบบ (Admin)</span>
-    </div>
-  </div>
-  <div class="sidebar-footer">
-    <div class="lang-toggle">
-      <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
-      <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    <div class="nav-item" id="nav-settings" onclick="showPage('settings',this)">
+      <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
     </div>
   </div>
 </nav>
@@ -361,7 +404,19 @@ tbody tr:hover { background: var(--bg); }
       <div class="page-sub" id="page-sub">ภาพรวมระบบควบคุมภายใน</div>
     </div>
     <div class="topbar-actions">
-      <button class="btn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>Export</button>
+      <div class="role-switcher-wrap">
+        <button class="role-pill" id="role-pill-ibco" onclick="selectRole('ibco')">
+          <i class="ti ti-user-check" aria-hidden="true"></i>IBCO
+        </button>
+        <button class="role-pill" id="role-pill-bu_approver" onclick="selectRole('bu_approver')">
+          <i class="ti ti-signature" aria-hidden="true"></i>BU Approver
+        </button>
+        <button class="role-pill" id="role-pill-coordinator" onclick="selectRole('coordinator')">
+          <i class="ti ti-shield-check" aria-hidden="true"></i>IBCO Coordinator
+        </button>
+      </div>
+      <div style="width:1px;height:24px;background:var(--border);margin:0 4px"></div>
+      <button class="btn" id="export-btn" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>Export</button>
       <button class="btn btn-primary" onclick="openAddModal()"><i class="ti ti-plus" aria-hidden="true"></i><span id="add-btn-label">เพิ่มรายการ</span></button>
     </div>
   </div>
@@ -425,6 +480,7 @@ tbody tr:hover { background: var(--bg); }
 
     <!-- RISK ASSESSMENT -->
     <div class="page-section" id="sec-risk">
+      <div id="risk-list-view">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
         <div class="filter-bar">
           <select id="filter-level" onchange="renderRisks()">
@@ -454,11 +510,139 @@ tbody tr:hover { background: var(--bg); }
               <th>ระดับความเสี่ยง</th>
               <th>IBCO</th>
               <th>IBCO Coordinator</th>
+              <th>Status</th>
               <th></th>
             </tr></thead>
             <tbody id="risk-body"></tbody>
           </table>
         </div>
+      </div>
+      </div>
+
+      <!-- Risk create view -->
+      <div id="risk-create-view" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn" onclick="closeRiskCreate()"><i class="ti ti-arrow-left" aria-hidden="true"></i>กลับ</button>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div style="font-size:15px;font-weight:600;margin-bottom:18px">เพิ่ม Key Process ใหม่</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label>BU Owner *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-bu" placeholder="พิมพ์หรือเลือก BU Owner..." autocomplete="off"
+                    oninput="rcBuInput()"
+                    onfocus="rcSearch('rc-bu','rc-bu-list','bu')"
+>
+                  <div class="autocomplete-list" id="rc-bu-list"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Key Process *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-name" placeholder="พิมพ์หรือเลือก Key Process..." autocomplete="off"
+                    oninput="rcSearch('rc-name','rc-name-list','keyProcess'); rcTryAutoFill()"
+                    onfocus="rcSearch('rc-name','rc-name-list','keyProcess')"
+>
+                  <div class="autocomplete-list" id="rc-name-list"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>SOP อ้างอิง *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-sop" placeholder="พิมพ์หรือเลือก SOP..." autocomplete="off"
+                    oninput="rcSearch('rc-sop','rc-sop-list','sop'); rcTryAutoFill()"
+                    onfocus="rcSearch('rc-sop','rc-sop-list','sop')"
+>
+                  <div class="autocomplete-list" id="rc-sop-list"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>BU Approver *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-reviewer" placeholder="auto-fill เมื่อ BU+KP+SOP ตรงกัน" autocomplete="off"
+                    oninput="rcSearch('rc-reviewer','rc-reviewer-list','reviewer')"
+                    onfocus="rcSearch('rc-reviewer','rc-reviewer-list','reviewer')"
+>
+                  <div class="autocomplete-list" id="rc-reviewer-list"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>IBCO *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-ibco" placeholder="auto-fill เมื่อ BU+KP+SOP ตรงกัน" autocomplete="off"
+                    oninput="rcSearch('rc-ibco','rc-ibco-list','ibco')"
+                    onfocus="rcSearch('rc-ibco','rc-ibco-list','ibco')"
+>
+                  <div class="autocomplete-list" id="rc-ibco-list"></div>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>IBCO Coordinator *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="rc-coord" placeholder="auto-fill เมื่อ BU+KP+SOP ตรงกัน" autocomplete="off"
+                    oninput="rcSearch('rc-coord','rc-coord-list','coordinator')"
+                    onfocus="rcSearch('rc-coord','rc-coord-list','coordinator')"
+>
+                  <div class="autocomplete-list" id="rc-coord-list"></div>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:4px">
+              <div class="form-field">
+                <label>โอกาสเกิด</label>
+                <select id="rc-likelihood" onchange="computeRiskCreateLevel()">
+                  <option value="">-- เลือก (optional) --</option>
+                  <option value="1">ต่ำ (1)</option>
+                  <option value="2">ปานกลาง (2)</option>
+                  <option value="3">สูง (3)</option>
+                  <option value="4">สูงมาก (4)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>ผลกระทบ</label>
+                <select id="rc-impact" onchange="computeRiskCreateLevel()">
+                  <option value="">-- เลือก (optional) --</option>
+                  <option value="1">ต่ำ (1)</option>
+                  <option value="2">ปานกลาง (2)</option>
+                  <option value="3">สูง (3)</option>
+                  <option value="4">สูงมาก (4)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field" style="margin-bottom:16px">
+              <label>ระดับความเสี่ยง</label>
+              <div id="rc-level-display" style="padding:8px 12px;background:var(--gray-light);border-radius:var(--radius-sm);font-size:13px;color:var(--text3)">— เลือกโอกาสและผลกระทบก่อน</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn" onclick="closeRiskCreate()">ยกเลิก</button>
+              <button class="btn" onclick="saveRisk(true)"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+              <button class="btn btn-primary" onclick="saveRisk(false)">บันทึก</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk detail view -->
+      <div id="risk-detail-view" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn" onclick="closeRiskDetail()"><i class="ti ti-arrow-left" aria-hidden="true"></i>กลับ</button>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">BU Owner</div><div id="rd-bu" style="font-weight:500"></div></div>
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Key Process</div><div id="rd-name" style="font-weight:500"></div></div>
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">SOP</div><div id="rd-sop"></div></div>
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">IBCO</div><div id="rd-ibco"></div></div>
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">BU Approver</div><div id="rd-reviewer"></div></div>
+            <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">IBCO Coordinator</div><div id="rd-coord"></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body" id="rd-form-area"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px" id="rd-action-bar"></div>
       </div>
     </div>
 
@@ -514,94 +698,267 @@ tbody tr:hover { background: var(--bg); }
       </div>
     </div>
 
-    <!-- SETTINGS (ADMIN) -->
+    <!-- CONTROL TESTING -->
+    <div class="page-section" id="sec-control">
+
+      <!-- List view: all tests -->
+      <div id="ct-list-view">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div class="filter-bar">
+            <select id="ct-filter-status" onchange="renderControlList()">
+              <option value="">สถานะทั้งหมด</option>
+              <option value="draft">Draft</option>
+              <option value="in_progress">In Progress</option>
+              <option value="pending_approval">Pending BU Approver</option>
+              <option value="pending_review">Pending IBCO Coordinator</option>
+              <option value="completed">Completed</option>
+            </select>
+            <select id="ct-filter-sop" onchange="renderControlList()">
+              <option value="">SOP ทั้งหมด</option>
+            </select>
+
+          </div>
+          <button class="btn btn-primary" id="ct-create-btn" onclick="openCtSetupModal()" style="display:none">
+            <i class="ti ti-plus" aria-hidden="true"></i>สร้าง Control Test
+          </button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Key Process</th><th>SOP</th><th>Period</th>
+                <th>IBCO</th><th>BU Approver</th><th>IBCO Coordinator</th><th>สถานะ</th>
+<th id="ct-findings-col-header" style="display:none">Findings</th><th></th>
+              </tr></thead>
+              <tbody id="ct-list-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail view: single test -->
+      <div id="ct-detail-view" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn" onclick="closeCtDetail()"><i class="ti ti-arrow-left" aria-hidden="true"></i>กลับ</button>
+        </div>
+
+        <!-- Test info summary -->
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">BU Owner</div><div id="ct-d-bu" style="font-weight:500"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Key Process</div><div id="ct-d-keyprocess" style="font-weight:500"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">SOP</div><div id="ct-d-sop" style="font-weight:500"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ระดับความเสี่ยง</div><div id="ct-d-risklevel"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Period</div><div id="ct-d-period"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">IBCO</div><div id="ct-d-tester"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">BU Approver</div><div id="ct-d-reviewer"></div></div>
+              <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">IBCO Coordinator</div><div id="ct-d-coordinator"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">Test Steps</div>
+              <div id="ct-d-steps"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-step sample tables -->
+        <div id="ct-d-step-tables"></div>
+
+        <!-- Findings summary -->
+        <div class="card" style="margin-top:16px" id="ct-findings-card">
+          <div class="card-head" style="background:var(--red-light)">
+            <span class="card-title"><i class="ti ti-alert-circle" style="color:var(--red);margin-right:6px" aria-hidden="true"></i>Findings & Corrective Actions</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Step</th><th>Sample</th><th>Corrective Action</th>
+                <th>Corrective Action Status</th>
+              </tr></thead>
+              <tbody id="ct-findings-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Submit button at bottom (1st line only) -->
+        <div id="ct-submit-bar" style="margin-top:20px;display:flex;justify-content:flex-end"></div>
+      </div>
+
+      <!-- Create view: new control test -->
+      <div id="ct-create-view" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <button class="btn" onclick="closeCtCreate()"><i class="ti ti-arrow-left" aria-hidden="true"></i>กลับ</button>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div style="font-size:15px;font-weight:600;margin-bottom:18px">สร้าง Control Test ใหม่</div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label>BU Owner *</label>
+                <select id="ct-bu" onchange="ctBuChanged()">
+                  <option value="">-- เลือก BU --</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Key Process *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="ct-keyprocess-input" placeholder="พิมพ์ชื่อ Key Process..." autocomplete="off"
+                    oninput="acSearchRisks('ct-keyprocess-input','ct-keyprocess-list')"
+                    onfocus="acSearchRisks('ct-keyprocess-input','ct-keyprocess-list')"
+                    onblur="setTimeout(()=>document.getElementById('ct-keyprocess-list').classList.remove('open'),300)">
+                  <div class="autocomplete-list" id="ct-keyprocess-list"></div>
+                  <input type="hidden" id="ct-keyprocess-val">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>SOP อ้างอิง *</label>
+                <select id="ct-sop"></select>
+              </div>
+              <div class="form-field full">
+                <label>Period *</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="date" id="ct-period-start" style="flex:1;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text)">
+                  <span style="color:var(--text3);font-size:13px">ถึง</span>
+                  <input type="date" id="ct-period-end" style="flex:1;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text)">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>IBCO *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="ct-tester-input" placeholder="พิมพ์ชื่อ IBCO..." autocomplete="off"
+                    oninput="acSearch('ct-tester-input','ct-tester-list','ibcos','name')"
+                    onfocus="acSearch('ct-tester-input','ct-tester-list','ibcos','name')">
+                  <div class="autocomplete-list" id="ct-tester-list"></div>
+                  <input type="hidden" id="ct-tester-val">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>BU Approver *</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="ct-reviewer-input" placeholder="พิมพ์ชื่อ BU Approver..." autocomplete="off"
+                    oninput="acSearch('ct-reviewer-input','ct-reviewer-list','reviewers','name')"
+                    onfocus="acSearch('ct-reviewer-input','ct-reviewer-list','reviewers','name')">
+                  <div class="autocomplete-list" id="ct-reviewer-list"></div>
+                  <input type="hidden" id="ct-reviewer-val">
+                </div>
+              </div>
+              <div class="form-field full">
+                <label>IBCO Coordinator</label>
+                <div class="autocomplete-wrap">
+                  <input type="text" id="ct-coord-input" placeholder="พิมพ์ชื่อ IBCO Coordinator..." autocomplete="off"
+                    oninput="acSearch('ct-coord-input','ct-coord-list','coordinators','name')"
+                    onfocus="acSearch('ct-coord-input','ct-coord-list','coordinators','name')">
+                  <div class="autocomplete-list" id="ct-coord-list"></div>
+                  <input type="hidden" id="ct-coord-val">
+                </div>
+              </div>
+            </div>
+            <!-- Steps builder -->
+            <div style="margin-top:4px;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <label style="font-size:12px;font-weight:500;color:var(--text2)">Test Steps *</label>
+                <button class="btn" style="padding:4px 10px;font-size:12px" onclick="addCtStep()">
+                  <i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม Step
+                </button>
+              </div>
+              <div id="ct-steps-builder"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn" onclick="closeCtCreate()">ยกเลิก</button>
+              <button class="btn" onclick="saveCtTest(true)"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+              <button class="btn btn-primary" onclick="saveCtTest(false)">สร้าง Control Test</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- PENDING CORRECTIVE ACTION -->
+    <div class="page-section" id="sec-pending_ca">
+      <div class="filter-bar" style="margin-bottom:14px">
+        <select id="pca-filter-status" onchange="renderPendingCA()">
+          <option value="">สถานะทั้งหมด</option>
+          <option value="pending">Pending</option>
+          <option value="draft">Draft</option>
+          <option value="pending_approval">Pending BU Approver</option>
+          <option value="pending_2nd">Pending IBCO Coordinator</option>
+          <option value="complete">Completed</option>
+        </select>
+        <select id="pca-filter-sop" onchange="renderPendingCA()">
+          <option value="">SOP ทั้งหมด</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Key Process</th><th>SOP</th><th>Period</th>
+              <th>Step Test</th><th>Corrective Action</th><th>Corrective Action Status</th>
+            </tr></thead>
+            <tbody id="pca-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="page-section" id="sec-settings">
-      <div style="margin-bottom:16px;padding:12px 16px;background:var(--accent-light);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">
+      <div style="margin-bottom:20px;padding:12px 16px;background:var(--accent-light);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">
         <span style="font-size:12px;color:var(--accent-text);font-weight:500">
           <i class="ti ti-shield-lock" aria-hidden="true"></i>
-          หน้านี้สำหรับ Admin เท่านั้น — ข้อมูลที่ register ที่นี่จะใช้ใน Risk Assessment และ Compliance
+          Settings — กำหนดข้อมูลที่ใช้ทั่วระบบ (2nd Line เท่านั้น)
         </span>
       </div>
-      <div class="settings-grid">
 
-        <!-- SOP Management -->
-        <div class="card">
+      <!-- ── TEMPLATE MAPPING ── -->
+      <div id="settings-templates">
+        <div class="card" style="margin-bottom:16px">
           <div class="card-head">
-            <span class="card-title"><i class="ti ti-file-description" aria-hidden="true" style="margin-right:6px"></i>จัดการ SOP</span>
+            <span class="card-title">Template Mapping</span>
+            
           </div>
           <div class="card-body">
-            <div id="sop-list" style="margin-bottom:14px;max-height:220px;overflow-y:auto"></div>
-            <div style="display:flex;gap:8px">
-              <input type="text" id="new-sop-code" placeholder="รหัส SOP เช่น SOP-IT-01"
-                style="flex:1;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
-                onkeydown="if(event.key==='Enter') addSOP()">
-              <button class="btn btn-primary" onclick="addSOP()"><i class="ti ti-plus" aria-hidden="true"></i></button>
-            </div>
-            <div style="margin-top:8px">
-              <input type="text" id="new-sop-name" placeholder="ชื่อ SOP (ถ้ามี)"
-                style="width:100%;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+            <div style="display:grid;grid-template-columns:repeat(6,1fr) auto;gap:8px;align-items:end;margin-bottom:12px">
+              <div class="form-field" style="margin-bottom:0">
+                <label>BU Owner *</label>
+                <input type="text" id="tpl-bu" placeholder="ระบุ BU Owner" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <div class="form-field" style="margin-bottom:0">
+                <label>Key Process *</label>
+                <input type="text" id="tpl-keyprocess" placeholder="ระบุ Key Process" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <div class="form-field" style="margin-bottom:0">
+                <label>SOP *</label>
+                <input type="text" id="tpl-sop" placeholder="ระบุ SOP" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <div class="form-field" style="margin-bottom:0">
+                <label>IBCO *</label>
+                <input type="text" id="tpl-ibco" placeholder="ระบุ IBCO (คั่นด้วย ,)" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <div class="form-field" style="margin-bottom:0">
+                <label>BU Approver *</label>
+                <input type="text" id="tpl-reviewer" placeholder="ระบุ BU Approver (คั่นด้วย ,)" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <div class="form-field" style="margin-bottom:0">
+                <label>IBCO Coordinator *</label>
+                <input type="text" id="tpl-coord" placeholder="ระบุ IBCO Coordinator (คั่นด้วย ,)" style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%">
+              </div>
+              <button class="btn btn-primary" onclick="addTemplate()" style="padding:7px 12px;white-space:nowrap"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม</button>
             </div>
           </div>
         </div>
-
-        <!-- BU Owner Management -->
         <div class="card">
-          <div class="card-head">
-            <span class="card-title"><i class="ti ti-building" aria-hidden="true" style="margin-right:6px"></i>จัดการ BU Owner</span>
-          </div>
-          <div class="card-body">
-            <div id="bu-list" style="margin-bottom:14px;max-height:220px;overflow-y:auto"></div>
-            <div style="display:flex;gap:8px">
-              <input type="text" id="new-bu" placeholder="ชื่อ BU / แผนก"
-                style="flex:1;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
-                onkeydown="if(event.key==='Enter') addBU()">
-              <button class="btn btn-primary" onclick="addBU()"><i class="ti ti-plus" aria-hidden="true"></i></button>
-            </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>BU Owner</th><th>Key Process</th><th>SOP</th>
+                <th>IBCO</th><th>BU Approver</th><th>IBCO Coordinator</th><th></th>
+              </tr></thead>
+              <tbody id="template-body"></tbody>
+            </table>
           </div>
         </div>
-
-        <!-- IBCO Management -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title"><i class="ti ti-user-check" aria-hidden="true" style="margin-right:6px"></i>จัดการ IBCO (1st Line)</span>
-          </div>
-          <div class="card-body">
-            <p style="font-size:11px;color:var(--text3);margin-bottom:10px">Process Owner — register อีเมล + ชื่อ ระบบจะแสดงชื่อแทนอีเมล</p>
-            <div id="ibco-list" style="margin-bottom:14px;max-height:200px;overflow-y:auto"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
-              <input type="text" id="new-ibco-name" placeholder="ชื่อ-นามสกุล"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
-              <input type="email" id="new-ibco-email" placeholder="email@company.com"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
-                onkeydown="if(event.key==='Enter') addIBCO()">
-            </div>
-            <button class="btn btn-primary" style="width:100%" onclick="addIBCO()">
-              <i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม IBCO
-            </button>
-          </div>
-        </div>
-
-        <!-- IBCO Coordinator Management -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title"><i class="ti ti-users" aria-hidden="true" style="margin-right:6px"></i>จัดการ IBCO Coordinator (2nd Line)</span>
-          </div>
-          <div class="card-body">
-            <p style="font-size:11px;color:var(--text3);margin-bottom:10px">ทีม ERM ที่รับผิดชอบ BU — register อีเมล + ชื่อ</p>
-            <div id="coord-list" style="margin-bottom:14px;max-height:200px;overflow-y:auto"></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px">
-              <input type="text" id="new-coord-name" placeholder="ชื่อ-นามสกุล"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
-              <input type="email" id="new-coord-email" placeholder="email@company.com"
-                style="padding:7px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit"
-                onkeydown="if(event.key==='Enter') addCoord()">
-            </div>
-            <button class="btn btn-primary" style="width:100%" onclick="addCoord()">
-              <i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม IBCO Coordinator
-            </button>
-          </div>
-        </div>
-
       </div>
     </div>
 
@@ -609,112 +966,6 @@ tbody tr:hover { background: var(--bg); }
 </div>
 </div>
 
-<!-- MODAL: ADD RISK ASSESSMENT -->
-<div class="modal-backdrop" id="modal-risk">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">เพิ่มรายการ</span>
-      <button class="modal-close" onclick="closeModal('modal-risk')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>
-
-    <!-- 1. BU Owner -->
-    <div class="form-field">
-      <label>BU Owner *</label>
-      <div class="autocomplete-wrap" id="wrap-bu">
-        <input type="text" id="r-bu-input" placeholder="พิมพ์ชื่อ BU / แผนก..." autocomplete="off"
-          oninput="acSearch('r-bu-input','r-bu-list','buOwners','name')"
-          onfocus="acSearch('r-bu-input','r-bu-list','buOwners','name')">
-        <div class="autocomplete-list" id="r-bu-list"></div>
-        <input type="hidden" id="r-bu-val">
-      </div>
-    </div>
-
-    <!-- 2. Key Process -->
-    <div class="form-field">
-      <label>Key Process *</label>
-      <input type="text" id="r-name" placeholder="ระบุชื่อ Key Process">
-    </div>
-
-    <!-- 3. SOP -->
-    <div class="form-field">
-      <label>SOP อ้างอิง *</label>
-      <div class="autocomplete-wrap" id="wrap-sop">
-        <input type="text" id="r-sop-input" placeholder="พิมพ์รหัสหรือชื่อ SOP..." autocomplete="off"
-          oninput="acSearch('r-sop-input','r-sop-list','sops','code')"
-          onfocus="acSearch('r-sop-input','r-sop-list','sops','code')">
-        <div class="autocomplete-list" id="r-sop-list"></div>
-        <input type="hidden" id="r-sop-val">
-      </div>
-    </div>
-
-    <div class="form-grid">
-      <!-- 4. Likelihood -->
-      <div class="form-field">
-        <label>โอกาสเกิด *</label>
-        <select id="r-likelihood" onchange="computeLevel()">
-          <option value="">-- เลือก --</option>
-          <option value="1">ต่ำ (1)</option>
-          <option value="2">ปานกลาง (2)</option>
-          <option value="3">สูง (3)</option>
-          <option value="4">สูงมาก (4)</option>
-        </select>
-      </div>
-      <!-- 5. Impact -->
-      <div class="form-field">
-        <label>ผลกระทบ *</label>
-        <select id="r-impact" onchange="computeLevel()">
-          <option value="">-- เลือก --</option>
-          <option value="1">ต่ำ (1)</option>
-          <option value="2">ปานกลาง (2)</option>
-          <option value="3">สูง (3)</option>
-          <option value="4">สูงมาก (4)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- 6. Computed level -->
-    <div class="form-field">
-      <label>ระดับความเสี่ยง (คำนวณอัตโนมัติ)</label>
-      <div id="r-level-display" style="padding:8px 12px;background:var(--gray-light);border-radius:var(--radius-sm);font-size:13px;color:var(--text3)">
-        — เลือกโอกาสและผลกระทบก่อน
-      </div>
-    </div>
-
-    <!-- 7. IBCO (multi) -->
-    <div class="form-field">
-      <label>IBCO</label>
-      <div class="tag-input-wrap" id="ibco-tag-wrap" onclick="document.getElementById('r-ibco-input').focus()">
-        <div class="tag-chips" id="ibco-chips"></div>
-        <div class="autocomplete-wrap" style="flex:1;min-width:140px">
-          <input type="text" id="r-ibco-input" placeholder="พิมพ์ชื่อหรืออีเมล..." autocomplete="off"
-            style="border:none;outline:none;background:transparent;font-size:13px;font-family:inherit;width:100%;padding:2px 4px"
-            oninput="acSearchMulti('r-ibco-input','r-ibco-list','ibcos')"
-            onfocus="acSearchMulti('r-ibco-input','r-ibco-list','ibcos')">
-          <div class="autocomplete-list" id="r-ibco-list"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. IBCO Coordinator (multi) -->
-    <div class="form-field">
-      <label>IBCO Coordinator</label>
-      <div class="tag-input-wrap" id="coord-tag-wrap" onclick="document.getElementById('r-coord-input').focus()">
-        <div class="tag-chips" id="coord-chips"></div>
-        <div class="autocomplete-wrap" style="flex:1;min-width:140px">
-          <input type="text" id="r-coord-input" placeholder="พิมพ์ชื่อหรืออีเมล..." autocomplete="off"
-            style="border:none;outline:none;background:transparent;font-size:13px;font-family:inherit;width:100%;padding:2px 4px"
-            oninput="acSearchMulti('r-coord-input','r-coord-list','coordinators')"
-            onfocus="acSearchMulti('r-coord-input','r-coord-list','coordinators')">
-          <div class="autocomplete-list" id="r-coord-list"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn" onclick="closeModal('modal-risk')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="saveRisk()">บันทึก</button>
-    </div>
-  </div>
 </div>
 
 <!-- MODAL: ADD COMPLIANCE -->
@@ -809,49 +1060,111 @@ tbody tr:hover { background: var(--bg); }
   </div>
 </div>
 
+<!-- CT setup modal replaced by ct-create-view page -->
+
+
+<!-- MODAL: CA REVISION -->
+<div class="modal-backdrop" id="modal-ca-revision">
+  <div class="modal" style="width:520px">
+    <div class="modal-header">
+      <span class="modal-title">แก้ไข Corrective Action</span>
+      <button class="modal-close" onclick="closeModal('modal-ca-revision')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div style="background:var(--gray-light);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px;border:0.5px solid var(--border)">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:8px">ข้อมูลอ้างอิง (รอบที่แล้ว)</div>
+      <div style="font-size:12px;margin-bottom:4px;color:var(--text2)"><span style="color:var(--text);font-weight:500">Finding: </span><span id="car-finding-name"></span></div>
+      <div style="font-size:12px;margin-bottom:4px;color:var(--text2)"><span style="color:var(--text);font-weight:500">CA เดิม: </span><span id="car-old-ca"></span></div>
+      <div style="font-size:12px;color:var(--text2)"><span style="color:var(--text);font-weight:500">Reason: </span><span id="car-old-reason"></span></div>
+    </div>
+    <div class="form-field">
+      <label>วันที่แก้ไขเสร็จ *</label>
+      <input type="date" id="car-date" style="padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;width:100%">
+    </div>
+    <div class="form-field">
+      <label>Corrective Action (ใหม่) *</label>
+      <textarea id="car-ca" placeholder="อธิบายการแก้ไขที่ดำเนินการแล้ว..." style="padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;width:100%;min-height:80px;resize:vertical"></textarea>
+    </div>
+    <div class="form-field">
+      <label>แนบไฟล์หลักฐาน <span style="color:var(--red)">*</span></label>
+      <input type="file" id="car-files" multiple accept="*/*"
+        style="padding:6px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;width:100%"
+        onchange="showFileNames('car-files','car-file-list')">
+      <div id="car-file-list" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-ca-revision')">ยกเลิก</button>
+      <button class="btn" onclick="saveCaRevisionForm(true)"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="saveCaRevisionForm(false)">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT TEMPLATE -->
+<div class="modal-backdrop" id="modal-edit-template">
+  <div class="modal" style="width:600px">
+    <div class="modal-header">
+      <span class="modal-title">แก้ไข Template Mapping</span>
+      <button class="modal-close" onclick="closeModal('modal-edit-template')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <input type="hidden" id="edit-tpl-id">
+    <div class="form-grid">
+      <div class="form-field"><label>BU Owner</label><input type="text" id="edit-tpl-bu" placeholder="ระบุ BU Owner"></div>
+      <div class="form-field"><label>Key Process *</label><input type="text" id="edit-tpl-keyprocess" placeholder="ระบุ Key Process"></div>
+      <div class="form-field"><label>SOP</label><input type="text" id="edit-tpl-sop" placeholder="ระบุ SOP"></div>
+      <div class="form-field"><label>IBCO</label><input type="text" id="edit-tpl-ibco" placeholder="ระบุ IBCO"></div>
+      <div class="form-field"><label>BU Approver</label><input type="text" id="edit-tpl-reviewer" placeholder="ระบุ BU Approver"></div>
+      <div class="form-field"><label>IBCO Coordinator</label><input type="text" id="edit-tpl-coord" placeholder="ระบุ IBCO Coordinator"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-edit-template')">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEditTemplate()"><i class="ti ti-device-floppy" aria-hidden="true"></i>บันทึก</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><i class="ti ti-circle-check" aria-hidden="true"></i><span id="toast-msg"></span></div>
+
+<!-- MODAL: REJECT CONTROL TEST (BU Approver) -->
+<div class="modal-backdrop" id="modal-ct-reject">
+  <div class="modal" style="width:480px">
+    <div class="modal-header">
+      <span class="modal-title">Return Control Test</span>
+      <button class="modal-close" onclick="closeModal('modal-ct-reject')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="form-field">
+      <label>เหตุผล (ไม่บังคับ)</label>
+      <textarea id="ct-reject-reason" placeholder="ระบุเหตุผลที่ส่งกลับเพื่อให้ 1st Line แก้ไข..." style="padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;width:100%;min-height:80px;resize:vertical"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-ct-reject')">ยกเลิก</button>
+      <button class="btn btn-primary" style="background:var(--red);border-color:var(--red)" onclick="confirmRejectCtTest()">Return</button>
+    </div>
+  </div>
+</div>
 
 <script>
 // ── Master data (admin-managed) ────────────────────────────────────
-let sops = [
-  {code:'SOP-IT-01', name:'IT Security & Access Control'},
-  {code:'SOP-HR-02', name:'Human Resource Management'},
-  {code:'SOP-FIN-03', name:'Financial Reporting & Control'},
-];
-let buOwners = [
-  {name:'IT Department'}, {name:'HR Department'}, {name:'Finance Department'}, {name:'Legal Department'},
-];
-let ibcos = [
-  {name:'สมชาย ใจดี', email:'somchai@company.com'},
-  {name:'วิภา รักงาน',  email:'wipa@company.com'},
-];
-let coordinators = [
-  {name:'ณัฐพล ERM', email:'nathapol.erm@company.com'},
-  {name:'พิมพ์ใจ ERM', email:'pimjai.erm@company.com'},
-];
+let sops = [];
+let buOwners = [];
+let ibcos = [];
+let coordinators = [];
+let reviewers = [];
+
+// ── Template mappings ──────────────────────────────────────────────
+let templates = []; // {id, bu, keyProcess, sop, ibco, reviewer, coordinator}
+let nextTemplateId = 1;
 
 // ── Risk data ──────────────────────────────────────────────────────
-let risks = [
-  {id:1, name:'การจัดการสิทธิ์เข้าถึงระบบ', sop:'SOP-IT-01', likelihood:4, impact:4, bu:'IT Department', ibco:['สมชาย ใจดี'], coord:['ณัฐพล ERM']},
-  {id:2, name:'การสำรองและกู้คืนข้อมูล',    sop:'SOP-IT-01', likelihood:3, impact:4, bu:'IT Department', ibco:['สมชาย ใจดี'], coord:['ณัฐพล ERM','พิมพ์ใจ ERM']},
-  {id:3, name:'การประเมินผลพนักงานประจำปี',  sop:'SOP-HR-02', likelihood:2, impact:3, bu:'HR Department',  ibco:['วิภา รักงาน'],  coord:['พิมพ์ใจ ERM']},
-  {id:4, name:'การปิดบัญชีประจำเดือน',        sop:'SOP-FIN-03',likelihood:2, impact:2, bu:'Finance Department', ibco:['วิภา รักงาน'], coord:['พิมพ์ใจ ERM']},
-];
-let nextRiskId = 5;
+let risks = [];
+let nextRiskId = 1;
 
-let compliance = [
-  {id:1, item:'การสำรองข้อมูลประจำวัน',     sop:'SOP-IT-01',  owner:'IT Department',      freq:'รายวัน',    date:'2024-05-30', result:'pass'},
-  {id:2, item:'การทบทวนสิทธิ์ผู้ใช้งาน',    sop:'SOP-IT-01',  owner:'IT Department',      freq:'รายเดือน', date:'2024-05-15', result:'fail'},
-  {id:3, item:'การประเมินผลพนักงาน',          sop:'SOP-HR-02',  owner:'HR Department',      freq:'รายปี',     date:'2024-04-28', result:'pass'},
-  {id:4, item:'การตรวจสอบงบการเงิน',          sop:'SOP-FIN-03', owner:'Finance Department', freq:'รายเดือน', date:'2024-05-20', result:'na'},
-];
-let nextCompId = 5;
+let compliance = [];
+let nextCompId = 1;
 
-let incidents = [
-  {id:1, name:'พบ phishing email หลอกพนักงาน', type:'IT / Cybersecurity', severity:'high', date:'2024-05-28', status:'inreview'},
-];
-let nextIncId = 2;
+let incidents = [];
+let nextIncId = 1;
 
+let currentRole = 'coordinator'; // 'coordinator' = 2nd line, 'ibco' = 1st line, 'bu_approver'
 let lang = 'th';
 let currentPage = 'dashboard';
 let donutChart = null;
@@ -942,7 +1255,7 @@ function acSearch(inputId, listId, dataKey, field) {
   const input = document.getElementById(inputId);
   const list  = document.getElementById(listId);
   const q = input.value.trim().toLowerCase();
-  const data = {sops, buOwners, ibcos, coordinators}[dataKey];
+  const data = {sops, buOwners, ibcos, coordinators, reviewers}[dataKey];
   const filtered = q ? data.filter(d =>
     (d[field]||'').toLowerCase().includes(q) ||
     (d.email||'').toLowerCase().includes(q) ||
@@ -1008,26 +1321,59 @@ function computeLevel() {
 }
 
 // ── Save risk ──────────────────────────────────────────────────────
-function saveRisk() {
-  const name = document.getElementById('r-name').value.trim();
-  const sop  = document.getElementById('r-sop-val').value || document.getElementById('r-sop-input').value.trim();
-  const imp  = +document.getElementById('r-impact').value;
-  const lik  = +document.getElementById('r-likelihood').value;
-  const bu   = document.getElementById('r-bu-val').value || document.getElementById('r-bu-input').value.trim();
-  if (!name) { document.getElementById('r-name').focus(); showToast('กรุณาระบุชื่อ Key Process'); return; }
-  if (!sop)  { document.getElementById('r-sop-input').focus(); showToast('กรุณาเลือก SOP'); return; }
-  if (!imp || !lik) { showToast('กรุณาเลือกโอกาสและผลกระทบ'); return; }
-  if (!bu)   { document.getElementById('r-bu-input').focus(); showToast('กรุณาระบุ BU Owner'); return; }
-  risks.push({
-    id: nextRiskId++, name, sop,
-    likelihood: lik, impact: imp, bu,
-    ibco:  selectedIbcos.length  ? [...selectedIbcos]  : [],
-    coord: selectedCoords.length ? [...selectedCoords] : [],
-  });
-  closeModal('modal-risk');
-  renderRisks();
+function saveRisk(isDraft) {
+  const name     = document.getElementById('rc-name').value.trim();
+  const sop      = document.getElementById('rc-sop').value.trim();
+  const bu       = document.getElementById('rc-bu').value.trim();
+  const reviewer = document.getElementById('rc-reviewer').value.trim();
+  const ibco     = document.getElementById('rc-ibco').value.trim();
+  const coord    = document.getElementById('rc-coord').value.trim();
+  const lik  = +document.getElementById('rc-likelihood').value || null;
+  const imp  = +document.getElementById('rc-impact').value || null;
+  if (!isDraft) {
+    if (!bu)       { showToast('กรุณาระบุ BU Owner');            return; }
+    if (!name)     { showToast('กรุณาระบุ Key Process');          return; }
+    if (!sop)      { showToast('กรุณาระบุ SOP');                 return; }
+    if (!ibco)     { showToast('กรุณาระบุ IBCO');                return; }
+    if (!reviewer) { showToast('กรุณาระบุ BU Approver');         return; }
+    if (!coord)    { showToast('กรุณาระบุ IBCO Coordinator');    return; }
+  }
+  // Support comma-separated multi-value for person fields
+  const toArr = v => v ? v.split(',').map(s=>s.trim()).filter(Boolean) : [];
+  const dupRisk = risks.find(r => r.bu === bu && r.name === (name||'(Draft)') && r.sop === sop);
+  if (dupRisk) {
+    if (!isDraft) {
+      showToast('⚠️ Key Process นี้ถูก create ไปแล้ว (BU: '+bu+', SOP: '+sop+')');
+      return;
+    }
+    // update existing draft
+    dupRisk.likelihood = lik; dupRisk.impact = imp;
+    dupRisk.reviewer = reviewer; dupRisk.ibco = toArr(ibco); dupRisk.coord = toArr(coord);
+    closeRiskCreate(); updateDashMetrics(); showToast('บันทึก Draft แล้ว');
+    return;
+  }
+  if (_riskEditId !== null) {
+    const existing = risks.find(x=>x.id===_riskEditId);
+    if (existing) {
+      existing.name = name||'(Draft)'; existing.sop = sop; existing.bu = bu;
+      existing.reviewer = reviewer; existing.ibco = toArr(ibco); existing.coord = toArr(coord);
+      existing.likelihood = lik; existing.impact = imp;
+      if (!isDraft) existing.riskStatus = 'pending_1st';
+    }
+    _riskEditId = null;
+  } else {
+    risks.push({
+      id: nextRiskId++, name: name||'(Draft)', sop, bu, reviewer,
+      likelihood: lik, impact: imp,
+      ibco:  toArr(ibco),
+      coord: toArr(coord),
+      riskStatus: isDraft ? 'draft' : 'pending_1st',
+      reason: '', riskComment: '',
+    });
+  }
+  closeRiskCreate();
   updateDashMetrics();
-  showToast('บันทึก Key Process แล้ว');
+  showToast(isDraft ? 'บันทึก Draft แล้ว' : (_riskEditId !== null ? 'อัปเดต Risk แล้ว' : 'สร้าง Risk แล้ว — รอ 1st Line กรอก'));
 }
 
 function deleteRisk(id) {
@@ -1036,37 +1382,316 @@ function deleteRisk(id) {
   showToast('ลบแล้ว');
 }
 
+let _riskDetailId = null;
+function openRiskDetail(id) {
+  _riskDetailId = id;
+  const r = risks.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('rd-bu').textContent = r.bu || '—';
+  document.getElementById('rd-name').textContent = r.name || '—';
+  document.getElementById('rd-sop').textContent = r.sop || '—';
+  document.getElementById('rd-ibco').innerHTML = personChip(r.ibco, ibcos);
+  document.getElementById('rd-reviewer').textContent = r.reviewer || '—';
+  document.getElementById('rd-coord').innerHTML = personChip(r.coord, coordinators);
+  renderRiskDetailForm(r);
+  renderRiskActionBar(r);
+  document.getElementById('risk-list-view').style.display = 'none';
+  document.getElementById('risk-detail-view').style.display = 'block';
+}
+
+function closeRiskDetail() {
+  document.getElementById('risk-detail-view').style.display = 'none';
+  document.getElementById('risk-create-view').style.display = 'none';
+  document.getElementById('risk-list-view').style.display = 'block';
+  renderRisks();
+}
+
+function renderRiskDetailForm(r) {
+  const area = document.getElementById('rd-form-area');
+  const lv   = getLevel(r.impact, r.likelihood);
+
+  // Helper: read-only risk summary block
+  const readonlySummary = () => `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">โอกาสเกิด</div><div>${LIKELIHOOD_LABEL[r.likelihood]||'—'}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ผลกระทบ</div><div>${IMPACT_LABEL[r.impact]||'—'}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ระดับความเสี่ยง</div><div>${lv?levelBadge(lv):'—'}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Reason</div><div>${r.reason||'—'}</div></div>
+      ${r.riskComment?`<div style="grid-column:1/-1"><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Comment (2nd Line)</div><div>${r.riskComment}</div></div>`:''}
+    </div>`;
+
+  // 2nd Line (coordinator) — draft: read-only summary, action bar has "Submit to IBCO"
+  if (currentRole === 'coordinator' && r.riskStatus === 'draft') {
+    area.innerHTML = `
+      <div style="padding:10px 14px;background:var(--amber-light);border-radius:var(--radius-sm);font-size:12px;color:var(--amber-text);margin-bottom:14px">
+        <i class="ti ti-info-circle" aria-hidden="true"></i> Draft — กด "Submit to IBCO" เพื่อส่งให้ IBCO กรอกผล
+      </div>
+      ${r.likelihood || r.impact ? readonlySummary() : '<div style="color:var(--text3);font-size:13px">ยังไม่มีข้อมูลโอกาสและผลกระทบ</div>'}`;
+
+  // 1st Line (ibco) — pending_1st: กรอก likelihood/impact
+  } else if (currentRole === 'ibco' && r.riskStatus === 'pending_1st') {
+    area.innerHTML = `
+      <div class="form-grid">
+        <div class="form-field">
+          <label>โอกาสเกิด *</label>
+          <select id="rd-likelihood" onchange="computeRiskDetailLevel()">
+            <option value="">-- เลือก --</option>
+            <option value="1" ${r.likelihood==1?'selected':''}>ต่ำ (1)</option>
+            <option value="2" ${r.likelihood==2?'selected':''}>ปานกลาง (2)</option>
+            <option value="3" ${r.likelihood==3?'selected':''}>สูง (3)</option>
+            <option value="4" ${r.likelihood==4?'selected':''}>สูงมาก (4)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>ผลกระทบ *</label>
+          <select id="rd-impact" onchange="computeRiskDetailLevel()">
+            <option value="">-- เลือก --</option>
+            <option value="1" ${r.impact==1?'selected':''}>ต่ำ (1)</option>
+            <option value="2" ${r.impact==2?'selected':''}>ปานกลาง (2)</option>
+            <option value="3" ${r.impact==3?'selected':''}>สูง (3)</option>
+            <option value="4" ${r.impact==4?'selected':''}>สูงมาก (4)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>ระดับความเสี่ยง (คำนวณอัตโนมัติ)</label>
+        <div id="rd-level-display" style="padding:8px 12px;background:var(--gray-light);border-radius:var(--radius-sm);font-size:13px;color:var(--text3)">— เลือกโอกาสและผลกระทบก่อน</div>
+      </div>
+      <div class="form-field">
+        <label>Reason (optional)</label>
+        <textarea id="rd-reason" placeholder="ระบุเหตุผลเพิ่มเติม...">${r.reason||''}</textarea>
+      </div>`;
+    if (r.likelihood && r.impact) computeRiskDetailLevel();
+
+  // BU Approver — pending_bu: read-only + approve/return
+  } else if (currentRole === 'bu_approver' && r.riskStatus === 'pending_bu') {
+    area.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-bottom:12px">
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">โอกาสเกิด</div><div>${LIKELIHOOD_LABEL[r.likelihood]||'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ผลกระทบ</div><div>${IMPACT_LABEL[r.impact]||'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ระดับความเสี่ยง</div><div>${lv?levelBadge(lv):'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Reason (1st Line)</div><div>${r.reason||'—'}</div></div>
+      </div>`;
+
+  // 2nd Line (coordinator) — pending_2nd: review + comment
+  } else if (currentRole === 'coordinator' && r.riskStatus === 'pending_2nd') {
+    area.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-bottom:16px">
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">โอกาสเกิด</div><div>${LIKELIHOOD_LABEL[r.likelihood]||'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ผลกระทบ</div><div>${IMPACT_LABEL[r.impact]||'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">ระดับความเสี่ยง</div><div>${lv?levelBadge(lv):'—'}</div></div>
+        <div><div style="font-size:11px;color:var(--text3);margin-bottom:3px">Reason (1st Line)</div><div>${r.reason||'—'}</div></div>
+      </div>
+      <div class="form-field">
+        <label>Comment (2nd Line)</label>
+        <textarea id="rd-comment" placeholder="ระบุความเห็น...">${r.riskComment||''}</textarea>
+      </div>`;
+
+  // All other cases: read-only
+  } else {
+    area.innerHTML = readonlySummary();
+  }
+}
+
+function renderRiskActionBar(r) {
+  const bar = document.getElementById('rd-action-bar');
+  if (currentRole === 'coordinator' && r.riskStatus === 'draft') {
+    bar.innerHTML = `
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="openRiskEdit(${r.id})">
+          <i class="ti ti-pencil" aria-hidden="true"></i>แก้ไข</button>
+        <button class="btn btn-primary" onclick="approveRisk(${r.id},'pending_1st')">
+          <i class="ti ti-send" aria-hidden="true"></i>Submit to IBCO</button>
+      </div>`;
+  } else if (currentRole === 'ibco' && r.riskStatus === 'pending_1st') {
+    bar.innerHTML = `
+      <button class="btn" onclick="saveRiskDraft1st(${r.id})"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="submitRisk1st(${r.id})"><i class="ti ti-send" aria-hidden="true"></i>Submit to BU Approver</button>`;
+  } else if (currentRole === 'bu_approver' && r.riskStatus === 'pending_bu') {
+    bar.innerHTML = `
+      <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="returnRisk(${r.id},'pending_1st')"><i class="ti ti-x" aria-hidden="true"></i>Return to IBCO</button>
+      <button class="btn" onclick="saveDraftRisk(${r.id})"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="approveRisk(${r.id},'pending_2nd')"><i class="ti ti-send" aria-hidden="true"></i>Submit to IBCO Coordinator</button>`;
+  } else if (currentRole === 'coordinator' && r.riskStatus === 'pending_2nd') {
+    bar.innerHTML = `
+      <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="returnRisk(${r.id},'pending_1st')"><i class="ti ti-x" aria-hidden="true"></i>Return to IBCO</button>
+      <button class="btn" onclick="saveDraftRisk(${r.id})"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="approveRisk(${r.id},'completed')"><i class="ti ti-circle-check" aria-hidden="true"></i>Approve & Complete</button>`;
+  } else {
+    bar.innerHTML = '';
+  }
+}
+
+let _riskEditId = null;
+function openRiskEdit(id) {
+  const r = risks.find(x=>x.id===id);
+  if (!r) return;
+  _riskEditId = id;
+  // Pre-fill the create form with existing data
+  document.getElementById('rc-bu').value       = r.bu       || '';
+  document.getElementById('rc-name').value     = r.name     || '';
+  document.getElementById('rc-sop').value      = r.sop      || '';
+  document.getElementById('rc-reviewer').value = r.reviewer || '';
+  document.getElementById('rc-ibco').value     = Array.isArray(r.ibco)  ? r.ibco.join(', ')  : (r.ibco  || '');
+  document.getElementById('rc-coord').value    = Array.isArray(r.coord) ? r.coord.join(', ') : (r.coord || '');
+  document.getElementById('rc-likelihood').value = r.likelihood || '';
+  document.getElementById('rc-impact').value     = r.impact     || '';
+  if (r.likelihood && r.impact) computeRiskCreateLevel();
+  document.getElementById('risk-list-view').style.display  = 'none';
+  document.getElementById('risk-detail-view').style.display = 'none';
+  document.getElementById('risk-create-view').style.display = 'block';
+}
+
+function computeRiskDetailLevel() {
+  const imp = +document.getElementById('rd-impact')?.value;
+  const lik = +document.getElementById('rd-likelihood')?.value;
+  const el  = document.getElementById('rd-level-display');
+  if (!el) return;
+  if (!imp || !lik) { el.style.background='var(--gray-light)'; el.style.color='var(--text3)'; el.textContent='— เลือกโอกาสและผลกระทบก่อน'; return; }
+  const lv = getLevel(imp, lik);
+  const colors = {vhigh:'#FCEBEB', high:'#FFF0F0', med:'#FAEEDA', low:'#E1F5EE'};
+  const texts  = {vhigh:'#501313', high:'var(--red-text)', med:'var(--amber-text)', low:'var(--green-text)'};
+  el.style.background = colors[lv]; el.style.color = texts[lv];
+  el.style.fontWeight = '600'; el.textContent = LEVEL_LABEL_TH[lv] || lv;
+}
+
+function saveRiskDraft1st(id) {
+  const r = risks.find(x=>x.id===id);
+  const lik = +document.getElementById('rd-likelihood')?.value || null;
+  const imp = +document.getElementById('rd-impact')?.value || null;
+  r.likelihood = lik; r.impact = imp;
+  r.reason = document.getElementById('rd-reason')?.value.trim() || '';
+  renderRiskDetailForm(r);
+  showToast('บันทึก Draft แล้ว');
+}
+
+function submitRisk1st(id) {
+  const r = risks.find(x=>x.id===id);
+  const lik = +document.getElementById('rd-likelihood')?.value;
+  const imp = +document.getElementById('rd-impact')?.value;
+  if (!lik || !imp) { showToast('กรุณาเลือกโอกาสและผลกระทบก่อน Submit'); return; }
+  r.likelihood = lik; r.impact = imp;
+  r.reason = document.getElementById('rd-reason')?.value.trim() || '';
+  r.riskStatus = 'pending_bu';
+  closeRiskDetail();
+  renderRisks();
+  updateDashMetrics();
+  showToast('Submit to BU Approver แล้ว');
+}
+
+function saveDraftRisk(id) {
+  const r = risks.find(x=>x.id===id);
+  if (currentRole === 'coordinator') r.riskComment = document.getElementById('rd-comment')?.value.trim() || '';
+  renderRiskDetailForm(r);
+  showToast('บันทึก Draft แล้ว');
+}
+
+function approveRisk(id, nextStatus) {
+  const r = risks.find(x=>x.id===id);
+  if (currentRole === 'coordinator') r.riskComment = document.getElementById('rd-comment')?.value.trim() || '';
+  r.riskStatus = nextStatus;
+  closeRiskDetail();
+  renderRisks();
+  updateDashMetrics();
+  const toastMap = {
+    'pending_1st': 'Submit to IBCO แล้ว',
+    'pending_2nd': 'Submit to IBCO Coordinator แล้ว',
+    'completed':   'Risk Assessment เสร็จสิ้น'
+  };
+  showToast(toastMap[nextStatus] || 'อัปเดตสถานะแล้ว');
+}
+
+function returnRisk(id, prevStatus) {
+  const r = risks.find(x=>x.id===id);
+  r.riskStatus = prevStatus;
+  closeRiskDetail();
+  renderRisks();
+  updateDashMetrics();
+  const toastMap = {
+    'pending_1st': 'Return to IBCO แล้ว',
+    'pending_bu':  'Return to BU Approver แล้ว'
+  };
+  showToast(toastMap[prevStatus] || 'ส่งกลับแล้ว');
+}
+
 // ── Render Risk table ──────────────────────────────────────────────
+const RISK_STATUS_LABEL = {
+  draft:       'Draft',
+  pending_1st: 'Pending IBCO',
+  pending_bu:  'Pending BU Approver',
+  pending_2nd: 'Pending IBCO Coordinator',
+  completed:   'Completed'
+};
+const RISK_STATUS_CLS = {
+  draft:       'badge-na',
+  pending_1st: 'badge-open',
+  pending_bu:  'badge-inreview',
+  pending_2nd: 'badge-inreview',
+  completed:   'badge-pass'
+};
+
 function renderRisks() {
   const lvlF = document.getElementById('filter-level')?.value || '';
   const sopF = document.getElementById('filter-sop-risk')?.value || '';
   const buF  = document.getElementById('filter-bu')?.value || '';
   const q    = (document.getElementById('search-risk')?.value || '').toLowerCase();
+
   let rows = risks.filter(r => {
+    // Filter by status per role (mock: no name matching — names in template may differ from mock names)
+    if (currentRole === 'ibco') {
+      // 1st line sees risks in their action queue or already processed
+      if (!['pending_1st','pending_bu','pending_2nd','completed'].includes(r.riskStatus)) return false;
+    }
+    if (currentRole === 'bu_approver') {
+      // BU Approver sees risks waiting for or past their step
+      if (!['pending_bu','pending_2nd','completed'].includes(r.riskStatus)) return false;
+    }
+    // coordinator sees all
     const lv = getLevel(r.impact, r.likelihood);
     if (lvlF && lv !== lvlF) return false;
     if (sopF && r.sop !== sopF) return false;
     if (buF  && r.bu  !== buF)  return false;
-    if (q && !r.name.toLowerCase().includes(q) && !r.sop.toLowerCase().includes(q)) return false;
+    if (q && !r.name.toLowerCase().includes(q) && !(r.sop||'').toLowerCase().includes(q)) return false;
     return true;
   });
+
   const body = document.getElementById('risk-body');
   if (!rows.length) {
-    body.innerHTML = `<tr><td colspan="9"><div class="empty-state"><i class="ti ti-mood-empty" aria-hidden="true"></i><p>ยังไม่มี Key Process — กด "เพิ่ม Key Process" เพื่อเริ่ม</p></div></td></tr>`;
+    body.innerHTML = `<tr><td colspan="10"><div class="empty-state"><i class="ti ti-mood-empty" aria-hidden="true"></i><p>ยังไม่มี Key Process</p></div></td></tr>`;
+    updateHighBadge();
     return;
   }
   body.innerHTML = rows.map(r => {
     const lv = getLevel(r.impact, r.likelihood);
-    return `<tr>
+    const stCls = RISK_STATUS_CLS[r.riskStatus] || 'badge-na';
+    const stLbl = RISK_STATUS_LABEL[r.riskStatus] || r.riskStatus;
+    const canClick =
+      r.riskStatus === 'completed' ||
+      (currentRole === 'ibco'        && r.riskStatus === 'pending_1st') ||
+      (currentRole === 'bu_approver' && r.riskStatus === 'pending_bu')  ||
+      (currentRole === 'coordinator');
+    // Action buttons for last column
+    let actionBtns = '';
+    if (currentRole === 'coordinator') {
+      if (r.riskStatus === 'draft') {
+        actionBtns = `
+          <button class="action-dots" onclick="event.stopPropagation();openRiskEdit(${r.id})" title="แก้ไข"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+          <button class="action-dots" onclick="event.stopPropagation();deleteRisk(${r.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button>`;
+      } else {
+        actionBtns = `<button class="action-dots" onclick="event.stopPropagation();deleteRisk(${r.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button>`;
+      }
+    }
+    return `<tr${canClick?` style="cursor:pointer" onclick="openRiskDetail(${r.id})"`:''}>
       <td>${ownerChip(r.bu)}</td>
       <td style="font-weight:500;max-width:200px">${r.name}</td>
-      <td><span class="sop-pill">${r.sop}</span></td>
-      <td><span style="font-size:12px">${LIKELIHOOD_LABEL[r.likelihood]||r.likelihood}</span></td>
-      <td><span style="font-size:12px">${IMPACT_LABEL[r.impact]||r.impact}</span></td>
-      <td>${levelBadge(lv)}</td>
+      <td><span class="sop-pill">${r.sop||'—'}</span></td>
+      <td><span style="font-size:12px">${r.likelihood ? (LIKELIHOOD_LABEL[r.likelihood]||r.likelihood) : '—'}</span></td>
+      <td><span style="font-size:12px">${r.impact ? (IMPACT_LABEL[r.impact]||r.impact) : '—'}</span></td>
+      <td>${lv ? levelBadge(lv) : '<span style="color:var(--text3)">—</span>'}</td>
       <td>${personChip(r.ibco, ibcos)}</td>
       <td>${personChip(r.coord, coordinators)}</td>
-      <td><button class="action-dots" onclick="deleteRisk(${r.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+      <td><span class="badge ${stCls}" style="font-size:11px">${stLbl}</span></td>
+      <td style="white-space:nowrap">${actionBtns}</td>
     </tr>`;
   }).join('');
   updateHighBadge();
@@ -1173,36 +1798,94 @@ function deleteInc(id) {
 }
 
 // ── Settings ───────────────────────────────────────────────────────
+function switchSettingsTab(tab) {
+  document.getElementById('settings-masterdata').style.display = tab === 'masterdata' ? 'block' : 'none';
+  document.getElementById('settings-templates').style.display = tab === 'templates' ? 'block' : 'none';
+  document.getElementById('tab-masterdata').className = tab === 'masterdata' ? 'btn btn-primary' : 'btn';
+  document.getElementById('tab-templates').className = tab === 'templates' ? 'btn btn-primary' : 'btn';
+  if (tab === 'templates') renderTemplates();
+}
+
 function renderSettings() {
-  // SOPs
-  document.getElementById('sop-list').innerHTML = sops.length ? sops.map(s =>
-    `<div class="settings-list-item">
-      <div><span class="sop-pill">${s.code}</span> <span style="font-size:12px;color:var(--text2);margin-left:6px">${s.name||''}</span></div>
-      <button class="action-dots" onclick="removeSOP('${s.code}')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี SOP</p>';
-
-  // BU Owners
-  document.getElementById('bu-list').innerHTML = buOwners.length ? buOwners.map(b =>
-    `<div class="settings-list-item">
-      ${ownerChip(b.name)}
-      <button class="action-dots" onclick="removeBU('${b.name}')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี BU</p>';
-
-  // IBCOs
-  document.getElementById('ibco-list').innerHTML = ibcos.length ? ibcos.map(p =>
-    `<div class="settings-list-item">
-      <div>${personChip(p.name, ibcos)} <span style="font-size:11px;color:var(--text3)">${p.email}</span></div>
-      <button class="action-dots" onclick="removeIBCO('${p.email}')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี IBCO</p>';
-
-  // Coordinators
-  document.getElementById('coord-list').innerHTML = coordinators.length ? coordinators.map(p =>
-    `<div class="settings-list-item">
-      <div>${personChip(p.name, coordinators)} <span style="font-size:11px;color:var(--text3)">${p.email}</span></div>
-      <button class="action-dots" onclick="removeCoord('${p.email}')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">ยังไม่มี Coordinator</p>';
-
   refreshAllDropdowns();
+  renderTemplates();
+}
+
+function renderTemplates() {
+  const body = document.getElementById('template-body');
+  if (!body) return;
+  body.innerHTML = templates.length ? templates.map(t =>
+    `<tr>
+      <td style="font-size:12px">${t.bu||'—'}</td>
+      <td style="font-size:12px;font-weight:500">${t.keyProcess||'—'}</td>
+      <td><span class="sop-pill">${t.sop||'—'}</span></td>
+      <td style="font-size:12px">${t.ibco||'—'}</td>
+      <td style="font-size:12px">${t.reviewer||'—'}</td>
+      <td style="font-size:12px">${t.coordinator||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="action-dots" onclick="openEditTemplate(${t.id})" title="แก้ไข"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+        <button class="action-dots" onclick="removeTemplate(${t.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </td>
+    </tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">ยังไม่มี Template — เพิ่มด้านบน</td></tr>';
+}
+
+function openEditTemplate(id) {
+  const t = templates.find(x=>x.id===id);
+  if (!t) return;
+  document.getElementById('edit-tpl-id').value = id;
+  document.getElementById('edit-tpl-bu').value = t.bu||'';
+  document.getElementById('edit-tpl-keyprocess').value = t.keyProcess||'';
+  document.getElementById('edit-tpl-sop').value = t.sop||'';
+  document.getElementById('edit-tpl-ibco').value = t.ibco||'';
+  document.getElementById('edit-tpl-reviewer').value = t.reviewer||'';
+  document.getElementById('edit-tpl-coord').value = t.coordinator||'';
+  document.getElementById('modal-edit-template').classList.add('open');
+}
+
+function saveEditTemplate() {
+  const id = +document.getElementById('edit-tpl-id').value;
+  const t = templates.find(x=>x.id===id);
+  if (!t) return;
+  const kp = document.getElementById('edit-tpl-keyprocess').value.trim();
+  if (!kp) { showToast('กรุณาระบุ Key Process'); return; }
+  t.bu = document.getElementById('edit-tpl-bu').value.trim();
+  t.keyProcess = kp;
+  t.sop = document.getElementById('edit-tpl-sop').value.trim();
+  t.ibco = document.getElementById('edit-tpl-ibco').value.trim();
+  t.reviewer = document.getElementById('edit-tpl-reviewer').value.trim();
+  t.coordinator = document.getElementById('edit-tpl-coord').value.trim();
+  closeModal('modal-edit-template');
+  renderTemplates();
+  showToast('แก้ไข Template แล้ว');
+}
+
+function addTemplate() {
+  const bu    = document.getElementById('tpl-bu').value.trim();
+  const kp    = document.getElementById('tpl-keyprocess').value.trim();
+  const sop   = document.getElementById('tpl-sop').value.trim();
+  const ibco  = document.getElementById('tpl-ibco').value.trim();
+  const rev   = document.getElementById('tpl-reviewer').value.trim();
+  const coord = document.getElementById('tpl-coord').value.trim();
+  if (!bu)    { showToast('กรุณาระบุ BU Owner');           return; }
+  if (!kp)    { showToast('กรุณาระบุ Key Process');         return; }
+  if (!sop)   { showToast('กรุณาระบุ SOP');                return; }
+  if (!ibco)  { showToast('กรุณาระบุ IBCO');               return; }
+  if (!rev)   { showToast('กรุณาระบุ BU Approver');        return; }
+  if (!coord) { showToast('กรุณาระบุ IBCO Coordinator');   return; }
+  // Store multi-value fields as comma-separated strings
+  templates.push({id: nextTemplateId++, bu, keyProcess: kp, sop,
+    ibco: ibco, reviewer: rev, coordinator: coord});
+  ['tpl-bu','tpl-keyprocess','tpl-sop','tpl-ibco','tpl-reviewer','tpl-coord'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  renderTemplates();
+  showToast('เพิ่ม Template แล้ว');
+}
+
+function removeTemplate(id) {
+  templates = templates.filter(t=>t.id!==id);
+  renderTemplates();
 }
 
 function addSOP() {
@@ -1234,6 +1917,17 @@ function addIBCO() {
   renderSettings(); showToast('เพิ่ม IBCO แล้ว');
 }
 function removeIBCO(email) { ibcos = ibcos.filter(p=>p.email!==email); renderSettings(); }
+function addReviewer() {
+  const name  = document.getElementById('new-reviewer-name').value.trim();
+  const email = document.getElementById('new-reviewer-email').value.trim();
+  if (!name || !email) { showToast('กรุณากรอกชื่อและอีเมล'); return; }
+  if (reviewers.find(p=>p.email===email)) { showToast('อีเมลนี้มีอยู่แล้ว'); return; }
+  reviewers.push({name, email});
+  document.getElementById('new-reviewer-name').value = '';
+  document.getElementById('new-reviewer-email').value = '';
+  renderSettings(); showToast('เพิ่ม BU Approver แล้ว');
+}
+function removeReviewer(email) { reviewers = reviewers.filter(p=>p.email!==email); renderSettings(); }
 function addCoord() {
   const name  = document.getElementById('new-coord-name').value.trim();
   const email = document.getElementById('new-coord-email').value.trim();
@@ -1247,20 +1941,51 @@ function addCoord() {
 function removeCoord(email) { coordinators = coordinators.filter(p=>p.email!==email); renderSettings(); }
 
 function refreshAllDropdowns() {
+  // Build SOP + BU options from sops/buOwners arrays AND templates as fallback
+  const tplSops = templates.map(t => t.sop).filter(Boolean);
+  const allSopCodes = [...new Set([...sops.map(s=>s.code), ...tplSops])];
+
+  const tplBUs = templates.map(t => t.bu).filter(Boolean);
+  const allBUs = [...new Set([...buOwners.map(b=>b.name), ...tplBUs])];
+
   ['filter-sop-risk','filter-sop','c-sop'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const cur = el.value;
     const hasAll = id !== 'c-sop';
     el.innerHTML = (hasAll ? `<option value="">SOP ทั้งหมด</option>` : '') +
-      sops.map(s=>`<option value="${s.code}" ${cur===s.code?'selected':''}>${s.code}${s.name?' — '+s.name:''}</option>`).join('');
+      allSopCodes.map(code => {
+        const found = sops.find(s=>s.code===code);
+        const label = found ? `${code}${found.name?' — '+found.name:''}` : code;
+        return `<option value="${code}" ${cur===code?'selected':''}>${label}</option>`;
+      }).join('');
   });
+
   ['filter-bu'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const cur = el.value;
     el.innerHTML = `<option value="">BU ทั้งหมด</option>` +
-      buOwners.map(b=>`<option value="${b.name}" ${cur===b.name?'selected':''}>${b.name}</option>`).join('');
+      allBUs.map(name=>`<option value="${name}" ${cur===name?'selected':''}>${name}</option>`).join('');
+  });
+}
+
+function refreshCtDropdowns() {
+  // Build SOP list from sops array + any SOPs found in templates
+  const tplSops = templates.map(t => t.sop).filter(Boolean);
+  const allSopCodes = [...new Set([...sops.map(s=>s.code), ...tplSops])];
+
+  ['ct-filter-sop','ct-sop'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    const hasAll = id === 'ct-filter-sop';
+    el.innerHTML = (hasAll ? `<option value="">SOP ทั้งหมด</option>` : `<option value="">-- เลือก --</option>`) +
+      allSopCodes.map(code => {
+        const found = sops.find(s=>s.code===code);
+        const label = found ? `${code}${found.name?' — '+found.name:''}` : code;
+        return `<option value="${code}" ${cur===code?'selected':''}>${label}</option>`;
+      }).join('');
   });
 }
 
@@ -1277,7 +2002,11 @@ function updateDashMetrics() {
   updateHighBadge();
 }
 function updateHighBadge() {
-  const n = risks.filter(r => ['high','vhigh'].includes(getLevel(r.impact, r.likelihood))).length;
+  // Only show badge for high/vhigh risks that are NOT completed
+  const n = risks.filter(r =>
+    ['high','vhigh'].includes(getLevel(r.impact, r.likelihood)) &&
+    r.riskStatus !== 'completed'
+  ).length;
   const b = document.getElementById('high-badge');
   b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
 }
@@ -1352,6 +2081,18 @@ function renderMatrix() {
 }
 
 function renderDonut() {
+  if (typeof Chart === 'undefined') {
+    const canvas = document.getElementById('riskDonut');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#9E9A93';
+      ctx.font = '13px IBM Plex Sans Thai, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Chart.js ไม่สามารถโหลดได้', canvas.width/2, canvas.height/2);
+    }
+    return;
+  }
   const counts = {vhigh:0, high:0, med:0, low:0};
   risks.forEach(r => { const lv = getLevel(r.impact,r.likelihood); if(lv) counts[lv]++; });
   const ctx = document.getElementById('riskDonut').getContext('2d');
@@ -1378,17 +2119,1290 @@ function renderDonut() {
   });
 }
 
-// ── Navigation ─────────────────────────────────────────────────────
+// ── Control Testing data ───────────────────────────────────────────
+// Status flow: draft → in_progress → pending_approval → pending_review → completed
+// draft = 2nd setup แล้ว ยังไม่ได้ assign / in_progress = 1st กำลังทำ
+// pending_approval = 1st submit รอหัวหน้า approve
+// pending_review = หัวหน้า approve แล้ว รอ 2nd review
+// completed = 2nd approve แล้ว
+
+let ctTests = [];
+let nextCtId = 1;
+
+// temp state for modal
+let _ctSampleCtx = null; // {testId, stepId}
+let _ctCaCtx = null;     // {testId, findingIdx}
+let _ctDetailId = null;
+let _ctDetailFromPca = false;
+let _ctStepCount = 0;
+let _ctSampleFormOpen = null; // {stepId, editIdx} | null
+let _ctSampleFormDraft = null; // in-progress field values across re-render
+
+// ── Control Test status badge ─────────────────────────────────────
+const CT_STATUS = {
+  draft:             {label:'Draft',                    cls:'badge-na'},
+  in_progress:       {label:'In Progress',              cls:'badge-open'},
+  pending_approval:  {label:'Pending BU Approver',      cls:'badge-inreview'},
+  pending_review:    {label:'Pending IBCO Coordinator', cls:'badge-inreview'},
+  completed:         {label:'Completed',                cls:'badge-closed'},
+};
+function getCaStatus(t) {
+  if (!t.findings || t.findings.length === 0) return 'na';
+  const f = t.findings;
+  if (f.some(x=>x.status2nd==='pending_2nd'))    return 'pending_2nd';
+  if (f.some(x=>x.status2nd==='pending_approval')) return 'pending_approval';
+  if (f.some(x=>x.status2nd==='draft'))           return 'draft';
+  if (f.some(x=>x.status2nd==='pending'))         return 'pending';
+  if (f.every(x=>x.status2nd==='complete'))       return 'complete';
+  return 'pending';
+}
+function caStatusBadge(t) {
+  const s = getCaStatus(t);
+  const map = {
+    na:               '<span class="badge badge-na">N/A</span>',
+    pending:          '<span class="badge badge-fail">Pending</span>',
+    draft:            '<span class="badge badge-na">Save Draft</span>',
+    pending_approval: '<span class="badge badge-inreview">Pending BU Approver</span>',
+    pending_2nd:      '<span class="badge badge-inreview">Pending IBCO Coordinator</span>',
+    complete:         '<span class="badge badge-pass">Completed</span>',
+  };
+  return map[s] || '<span class="badge badge-na">N/A</span>';
+}
+
+function ctStatusBadge(s) {
+  const m = CT_STATUS[s] || {label:s, cls:'badge-na'};
+  return `<span class="badge ${m.cls}">${m.label}</span>`;
+}
+function ctResultBadge(r) {
+  if (r==='pass')   return `<span class="badge badge-pass">Passed</span>`;
+  if (r==='failed') return `<span class="badge badge-fail">Failed</span>`;
+  if (r==='na')     return `<span class="badge badge-na">N/A</span>`;
+  return `<span style="color:var(--text3)">—</span>`;
+}
+
+// ── Render Control Test list ──────────────────────────────────────
+function getCurrentUserName() {
+  if (currentRole === 'ibco')        return 'วิภา รักงาน';
+  if (currentRole === 'bu_approver') return 'สมชาย ใจดี';
+  if (currentRole === 'coordinator') return 'ณัฐพล ERM';
+  return '';
+}
+
+function renderControlList() {
+  // Show/hide create button by role
+  const createBtn = document.getElementById('ct-create-btn');
+  if (createBtn) createBtn.style.display = currentRole === 'coordinator' ? 'inline-flex' : 'none';
+
+  const stF     = document.getElementById('ct-filter-status')?.value || '';
+  const sopF    = document.getElementById('ct-filter-sop')?.value || '';
+
+  const me      = getCurrentUserName();
+
+  let rows = ctTests.filter(t => {
+    if (stF  && t.status !== stF)  return false;
+    if (sopF && t.sop    !== sopF) return false;
+    if (currentRole === 'coordinator') return true;
+    if (currentRole === 'ibco')
+      // 1st line sees all CTs including draft
+      return ['draft','in_progress','pending_approval','pending_review','completed'].includes(t.status);
+    if (currentRole === 'bu_approver')
+      return ['pending_approval','pending_review','completed'].includes(t.status);
+    return true;
+  });
+
+  // Sort: newest period first
+  rows.sort((a,b) => (b.period||'').localeCompare(a.period||''));
+
+  const body = document.getElementById('ct-list-body');
+  if (!rows.length) {
+    const msg = currentRole === 'coordinator'
+      ? 'ยังไม่มี Control Test — กด "สร้าง Control Test" เพื่อเริ่ม'
+      : 'ยังไม่มีรายการที่ assign ให้คุณ';
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="ti ti-clipboard" aria-hidden="true"></i><p>${msg}</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(t => {
+    const totalFindings = t.findings.length;
+    const openFindings  = t.findings.filter(f => f.status2nd !== 'complete').length;
+    const showFindings = false;
+    return `<tr style="cursor:pointer" onclick="_ctDetailFromPca=false;openCtDetail(${t.id})">
+      <td style="font-weight:500">${t.keyProcess || t.name}</td>
+      <td><span class="sop-pill">${t.sop}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${t.period}</td>
+      <td>${ownerChip(t.tester)}</td>
+      <td>${ownerChip(t.reviewer)}</td>
+      <td>${ownerChip(t.coordinator)}</td>
+      <td>${ctStatusBadge(t.status)}</td>
+
+      ${showFindings ? `<td style="display:none">${totalFindings > 0
+        ? `<span class="badge ${openFindings>0?'badge-fail':'badge-pass'}">${openFindings>0?openFindings+' pending':'All resolved'}</span>`
+        : '<span style="color:var(--text3);font-size:12px">—</span>'}</td>` : '<td style="display:none"></td>'}
+      ${currentRole === 'coordinator' ? `<td><button class="action-dots" onclick="event.stopPropagation();deleteCtTest(${t.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>` : '<td></td>'}
+    </tr>`;
+  }).join('');
+  // Show/hide findings column header
+  const fh = document.getElementById('ct-findings-col-header');
+  if (fh) fh.style.display = 'none';
+  updateFindingBadge();
+}
+
+function updateFindingBadge() {
+  const n = ctTests.reduce((sum,t) => {
+    if (['in_progress','draft'].includes(t.status)) return sum;
+    return sum + t.findings.filter(f => f.status2nd!=='complete' && !(f.targetDate && f.targetDate < today)).length;
+  }, 0);
+  const b = document.getElementById('finding-badge');
+  if (b) { b.textContent = n; b.style.display = n ? 'inline-block' : 'none'; }
+}
+
+function deleteCtTest(id) {
+  ctTests = ctTests.filter(t => t.id !== id);
+  renderControlList();
+  showToast('ลบแล้ว');
+}
+
+// ── Open detail view ──────────────────────────────────────────────
+function openCtDetail(id) {
+  _ctDetailId = id;
+  const t = ctTests.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('ct-list-view').style.display = 'none';
+  document.getElementById('ct-detail-view').style.display = 'block';
+  document.getElementById('ct-d-bu').textContent = t.bu || '—';
+  document.getElementById('ct-d-keyprocess').textContent = t.keyProcess || '—';
+  document.getElementById('ct-d-sop').textContent = t.sop || '—';
+  document.getElementById('ct-d-period').textContent = t.period || '—';
+  document.getElementById('ct-d-tester').textContent = t.tester || '—';
+  document.getElementById('ct-d-reviewer').textContent = t.reviewer || '—';
+  document.getElementById('ct-d-coordinator').textContent = t.coordinator || '—';
+
+  // Risk level: find matching risk from risks pool by keyProcess + sop
+  const matchRisk = risks.find(r => r.name === t.keyProcess && r.sop === t.sop)
+                 || risks.find(r => r.name === t.keyProcess);
+  const rlEl = document.getElementById('ct-d-risklevel');
+  if (rlEl) {
+    if (matchRisk && matchRisk.likelihood && matchRisk.impact) {
+      const lv = getLevel(matchRisk.impact, matchRisk.likelihood);
+      rlEl.innerHTML = lv ? levelBadge(lv) : '<span style="color:var(--text3)">—</span>';
+    } else {
+      rlEl.innerHTML = '<span style="color:var(--text3);font-size:12px">ยังไม่ประเมิน</span>';
+    }
+  }
+
+  document.getElementById('ct-d-steps').innerHTML = t.steps.map((s,i) =>
+    `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <div style="font-weight:500;margin-bottom:2px">Step ${i+1}: ${s.details}</div>
+      <div style="font-size:11px;color:var(--text3)">Expected: ${s.expected}</div>
+    </div>`
+  ).join('');
+
+  renderCtStepTables(t);
+  renderCtFindings(t);
+  renderCtSubmitBar(t);
+  updateFindingBadge();
+}
+
+function closeCtDetail() {
+  _ctDetailId = null;
+  if (_ctDetailFromPca) {
+    _ctDetailFromPca = false;
+    const navEl = document.querySelector('.nav-item[onclick*="showPage(\'pending_ca\'"]');
+    showPage('pending_ca', navEl);
+    return;
+  }
+  document.getElementById('ct-list-view').style.display = 'block';
+  document.getElementById('ct-detail-view').style.display = 'none';
+  document.getElementById('ct-create-view').style.display = 'none';
+  renderControlList();
+}
+
+// ── Step sample tables ────────────────────────────────────────────
+function toggleSampleDetail(rowId) {
+  const row = document.getElementById('detail-'+rowId);
+  const chev = document.getElementById('chev-'+rowId);
+  if (!row) return;
+  const isOpen = row.style.display !== 'none';
+  row.style.display = isOpen ? 'none' : 'table-row';
+  if (chev) chev.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+function openInlineSampleForm(testId, stepId) {
+  _ctSampleCtx = {testId, stepId, editIdx: undefined};
+  _ctSampleFormOpen = {stepId, editIdx: undefined};
+  _ctSampleFormDraft = null;
+  const t = ctTests.find(x=>x.id===testId);
+  renderCtStepTables(t);
+}
+
+function closeInlineSampleForm(t) {
+  _ctSampleFormOpen = null;
+  _ctSampleCtx = null;
+  _ctSampleFormDraft = null;
+  renderCtStepTables(t);
+}
+
+function onInlineResultChange(testId, stepId, editIdx) {
+  const t = ctTests.find(x=>x.id===testId);
+  // capture current field values so they survive the re-render
+  const draft = {
+    name: document.getElementById('isf-name')?.value || '',
+    result: document.getElementById('isf-result')?.value || 'pass',
+    reason: document.getElementById('isf-reason')?.value || '',
+    ca: document.getElementById('isf-ca')?.value || '',
+    targetDate: document.getElementById('isf-target-date')?.value || '',
+  };
+  _ctSampleFormDraft = draft;
+  renderCtStepTables(t);
+}
+
+function targetDateHint(dateStr) {
+  if (!dateStr) return '';
+  if (dateStr < today) return '<span style="font-size:11px;color:var(--green);margin-left:8px"><i class="ti ti-circle-check" aria-hidden="true"></i> Completed</span>';
+  if (dateStr > today) return '<span style="font-size:11px;color:var(--amber);margin-left:8px"><i class="ti ti-clock" aria-hidden="true"></i> Target Date</span>';
+  return '<span style="font-size:11px;color:var(--green);margin-left:8px"><i class="ti ti-circle-check" aria-hidden="true"></i> Completed</span>';
+}
+
+function renderInlineSampleForm(t, step, editIdx) {
+  const isEdit = editIdx !== undefined;
+  const s = isEdit ? (t.samples[step.id]||[])[editIdx] : null;
+  const d = _ctSampleFormDraft;
+  const name   = d?.name   ?? s?.name   ?? '';
+  const result = d?.result ?? s?.result ?? '';
+  const reason = d?.reason ?? s?.reason ?? '';
+  const ca     = d?.ca     ?? s?.ca     ?? '';
+  const targetDate = d?.targetDate ?? s?.targetDate ?? '';
+  const files   = s?.files || [];
+  const caFiles = s?.caFiles || [];
+  const showReason = result === 'failed' || result === 'na';
+  const showCaSection = result === 'failed';
+  const caFilesVisible = targetDate && targetDate < today;
+
+  const nameField = `<div class="form-field">
+      <label>ชื่อ Sample <span style="color:var(--red)">*</span></label>
+      <input type="text" id="isf-name" value="${name.replace(/"/g,'&quot;')}" placeholder="เช่น Lease Agreement with ABC Co., Ltd.">
+    </div>`;
+
+  const filesField = `<div class="form-field">
+      <label>แนบไฟล์หลักฐาน (Actual Result) <span style="color:var(--red)">*</span></label>
+      <input type="file" id="isf-files" multiple accept="*/*">
+      <div id="isf-file-list" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${files.map(f=>`<span style="font-size:11px;background:var(--gray-light);padding:2px 8px;border-radius:4px;color:var(--text2)"><i class="ti ti-paperclip" style="font-size:11px" aria-hidden="true"></i> ${f}</span>`).join('')}</div>
+    </div>`;
+
+  const resultField = `<div class="form-field">
+      <label>Actual Result <span style="color:var(--red)">*</span></label>
+      <select id="isf-result" onchange="onInlineResultChange(${t.id},'${step.id}',${isEdit?editIdx:'undefined'})">
+        <option value="" ${!result?'selected':''}>-- เลือก --</option>
+        <option value="pass" ${result==='pass'?'selected':''}>Passed</option>
+        <option value="failed" ${result==='failed'?'selected':''}>Failed</option>
+        <option value="na" ${result==='na'?'selected':''}>N/A</option>
+      </select>
+    </div>`;
+
+  const reasonField = showReason ? `<div class="form-field">
+      <label>Reason / หมายเหตุ <span style="color:var(--red)">*</span></label>
+      <textarea id="isf-reason" placeholder="ระบุเหตุผล...">${reason}</textarea>
+    </div>` : '';
+
+  const caSection = showCaSection ? `<div class="form-field">
+      <label>Corrective Action <span style="color:var(--red)">*</span></label>
+      <textarea id="isf-ca" placeholder="ระบุแผนการแก้ไข...">${ca}</textarea>
+    </div>
+    <div class="form-field">
+      <label>Target / Completed Date <span style="color:var(--red)">*</span></label>
+      <div style="display:flex;align-items:center">
+        <input type="date" id="isf-target-date" value="${targetDate}" oninput="document.getElementById('isf-target-hint').innerHTML = targetDateHint(this.value); document.getElementById('isf-ca-files-field').style.display = (this.value && this.value < today) ? 'flex' : 'none'" style="width:auto">
+        <span id="isf-target-hint">${targetDateHint(targetDate)}</span>
+      </div>
+    </div>
+    <div class="form-field" id="isf-ca-files-field" style="display:${caFilesVisible?'flex':'none'}">
+      <label>แนบไฟล์ (Corrective Action) <span style="color:var(--red)">*</span></label>
+      <input type="file" id="isf-ca-files" multiple accept="*/*">
+      <div id="isf-ca-file-list" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${caFiles.map(f=>`<span style="font-size:11px;background:var(--gray-light);padding:2px 8px;border-radius:4px;color:var(--text2)"><i class="ti ti-paperclip" style="font-size:11px" aria-hidden="true"></i> ${f}</span>`).join('')}</div>
+    </div>` : '';
+
+  let fieldsHtml;
+  if (result === 'failed') {
+    fieldsHtml = nameField + filesField + resultField + reasonField + caSection;
+  } else if (result === 'na') {
+    fieldsHtml = nameField + filesField + resultField + reasonField;
+  } else {
+    fieldsHtml = nameField + filesField + resultField;
+  }
+
+  return `<div class="card-body" style="border-top:1px solid var(--border);background:var(--bg)">
+    <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em">${isEdit ? 'แก้ไข Sample' : 'เพิ่ม Sample'}</div>
+    ${fieldsHtml}
+    <div class="modal-footer" style="border-top:none;padding-top:4px;justify-content:flex-end">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeInlineSampleForm(ctTests.find(x=>x.id===${t.id}))">ยกเลิก</button>
+        <button class="btn" onclick="saveSample(true)"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+        <button class="btn btn-primary" onclick="saveSample(false)">บันทึก Sample</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+const COORD_REVIEW_LABELS = {
+  sufficient: 'Sufficient',
+  sufficient_remark: 'Sufficient with remark',
+  improvement: 'Room for improvement',
+  na: 'N/A',
+};
+
+function renderCoordCell(t, step, si, s, canEdit) {
+  if (!s.coordReview) s.coordReview = {rating: '', comment: '', submitted: false};
+  const cr = s.coordReview;
+  const needsComment = cr.rating === 'sufficient_remark' || cr.rating === 'improvement' || cr.rating === 'na';
+
+  // Read-only mode: not editable, or submitted and not in edit mode
+  if (!canEdit || (cr.submitted && !cr._editing)) {
+    if (!cr.rating) return '<span style="color:var(--text3);font-size:12px">—</span>';
+    let html = `<span style="font-size:12px;font-weight:500">${COORD_REVIEW_LABELS[cr.rating]||cr.rating}</span>`;
+    if (canEdit && cr.submitted) html += ` <button class="action-dots" style="margin-left:4px;vertical-align:middle" onclick="event.stopPropagation();editCoordReview(${t.id},'${step.id}',${si})" title="แก้ไข"><i class="ti ti-pencil" aria-hidden="true"></i></button>`;
+    if (needsComment && cr.comment) html += `<div style="font-size:11px;color:var(--text2);margin-top:2px">${cr.comment}</div>`;
+    return html;
+  }
+
+  const sel = `<select onchange="setCoordRating(${t.id},'${step.id}',${si},this.value)" style="padding:5px 8px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%;background:var(--surface)">
+    <option value="" ${!cr.rating?'selected':''}>— เลือก —</option>
+    <option value="sufficient" ${cr.rating==='sufficient'?'selected':''}>Sufficient</option>
+    <option value="sufficient_remark" ${cr.rating==='sufficient_remark'?'selected':''}>Sufficient with remark</option>
+    <option value="improvement" ${cr.rating==='improvement'?'selected':''}>Room for improvement</option>
+    <option value="na" ${cr.rating==='na'?'selected':''}>N/A</option>
+  </select>`;
+  const commentBox = needsComment
+    ? `<textarea id="coord-comment-${t.id}-${step.id}-${si}" onchange="setCoordComment(${t.id},'${step.id}',${si},this.value)" placeholder="ระบุ remark (จำเป็น) *" style="margin-top:6px;padding:5px 8px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;width:100%;min-height:50px;resize:vertical">${cr.comment||''}</textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
+        <button class="btn" style="padding:3px 10px;font-size:11px" onclick="event.stopPropagation();cancelCoordReview(${t.id},'${step.id}',${si})">Cancel</button>
+        <button class="btn btn-primary" style="padding:3px 10px;font-size:11px" onclick="event.stopPropagation();submitCoordReview(${t.id},'${step.id}',${si})">Submit</button>
+      </div>`
+    : `<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
+        <button class="btn" style="padding:3px 10px;font-size:11px" onclick="event.stopPropagation();cancelCoordReview(${t.id},'${step.id}',${si})">Cancel</button>
+        <button class="btn btn-primary" style="padding:3px 10px;font-size:11px" onclick="event.stopPropagation();submitCoordReview(${t.id},'${step.id}',${si})">Submit</button>
+      </div>`;
+  return sel + commentBox;
+}
+
+function setCoordRating(testId, stepId, si, value) {
+  const t = ctTests.find(x=>x.id===testId);
+  const s = t.samples[stepId][si];
+  if (!s.coordReview) s.coordReview = {rating:'', comment:'', submitted:false};
+  s.coordReview.rating = value;
+  s.coordReview.submitted = false;
+  if (value !== 'sufficient_remark' && value !== 'improvement' && value !== 'na') s.coordReview.comment = '';
+  renderCtStepTables(t);
+}
+
+function setCoordComment(testId, stepId, si, value) {
+  const t = ctTests.find(x=>x.id===testId);
+  const s = t.samples[stepId][si];
+  if (!s.coordReview) s.coordReview = {rating:'', comment:''};
+  s.coordReview.comment = value;
+}
+
+function submitCoordReview(testId, stepId, si) {
+  const t = ctTests.find(x=>x.id===testId);
+  const s = t.samples[stepId][si];
+  const ta = document.getElementById(`coord-comment-${testId}-${stepId}-${si}`);
+  if (ta) s.coordReview.comment = ta.value.trim();
+  const needsComment = s.coordReview.rating === 'sufficient_remark' || s.coordReview.rating === 'improvement' || s.coordReview.rating === 'na';
+  if (needsComment && !s.coordReview.comment) { showToast('กรุณาระบุ remark ก่อน Submit'); return; }
+  if (!s.coordReview.rating) { showToast('กรุณาเลือก IBCO Coordinator ก่อน Submit'); return; }
+  s.coordReview.submitted = true;
+  s.coordReview._editing = false;
+  renderCtStepTables(t);
+}
+
+function editCoordReview(testId, stepId, si) {
+  const t = ctTests.find(x=>x.id===testId);
+  const s = t.samples[stepId][si];
+  if (!s.coordReview) s.coordReview = {rating:'', comment:'', submitted:false};
+  s.coordReview._editing = true;
+  renderCtStepTables(t);
+}
+
+function cancelCoordReview(testId, stepId, si) {
+  const t = ctTests.find(x=>x.id===testId);
+  const s = t.samples[stepId][si];
+  if (!s.coordReview) s.coordReview = {rating:'', comment:'', submitted:false};
+  s.coordReview.rating = '';
+  s.coordReview.comment = '';
+  s.coordReview.submitted = false;
+  s.coordReview._editing = false;
+  renderCtStepTables(t);
+}
+
+function renderCtStepTables(t) {
+  const canAdd = ['in_progress', 'draft'].includes(t.status) && currentRole === 'ibco';
+  const html = t.steps.map((step, i) => {
+    const samples = t.samples[step.id] || [];
+    const required = step.sampleSize || t.sampleSize || 0;
+    const passCount   = samples.filter(s=>s.result==='pass').length;
+    const failedCount = samples.filter(s=>s.result==='failed').length;
+    const naCount     = samples.filter(s=>s.result==='na').length;
+    const atLimit     = required > 0 && samples.length >= required;
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="card-head">
+        <div>
+          <div style="font-weight:600;font-size:13px">Step ${i+1}: ${step.details}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">Expected: ${step.expected}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+          <span style="font-size:11px;color:var(--text3)">${samples.length}${required?'/'+required:''} samples · <span style="color:var(--green)">${passCount} passed</span> · <span style="color:var(--red)">${failedCount} failed</span> · ${naCount} N/A</span>
+          ${canAdd && !atLimit ? `<button class="btn" style="padding:4px 10px;font-size:12px" onclick="openInlineSampleForm(${t.id},'${step.id}')"><i class="ti ti-plus" aria-hidden="true"></i>เพิ่ม Sample</button>` : ''}
+          ${canAdd && atLimit  ? `<span style="font-size:11px;color:var(--green);font-weight:500"><i class="ti ti-lock" aria-hidden="true"></i> ครบ ${required} แล้ว</span>` : ''}
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table style="table-layout:fixed">
+          <colgroup>
+            <col style="width:40px">
+            <col style="width:18%">
+            <col style="width:100px">
+            <col style="width:22%">
+            <col style="width:22%">
+            <col style="width:180px">
+            ${canAdd?'<col style="width:50px">':''}
+          </colgroup>
+          <thead><tr><th>#</th><th>Sample</th><th>Actual Result</th><th>Reason</th><th>Corrective Action</th><th>IBCO Coordinator</th>${canAdd?'<th></th>':''}</tr></thead>
+          <tbody>
+            ${samples.length ? samples.map((s,si) => {
+              const rowId = `${t.id}-${step.id}-${si}`;
+              const expandable = !canAdd;
+              const canEditCoord = currentRole === 'coordinator' && t.status === 'pending_review';
+              const coordCell = renderCoordCell(t, step, si, s, canEditCoord);
+              return `<tr${expandable ? ` style="cursor:pointer" onclick="toggleSampleDetail('${rowId}')"` : ''}>
+              <td style="color:var(--text3);font-size:12px">${si+1}</td>
+              <td style="font-size:13px">${s.name || '<span style="color:var(--text3)">(ไม่มีชื่อ)</span>'}${s.isDraft ? ' <span class="badge badge-na" style="font-size:10px">Draft</span>' : ''}${expandable ? ` <i class="ti ti-chevron-down" id="chev-${rowId}" style="font-size:12px;color:var(--text3);transition:transform .15s"></i>` : ''}</td>
+              <td>${ctResultBadge(s.result)}</td>
+              <td style="font-size:12px;color:var(--text2);overflow-wrap:break-word">${s.reason||'—'}</td>
+              <td style="font-size:12px;overflow-wrap:break-word">${s.result==='failed'?(s.ca||'<span style="color:var(--red-text)">ยังไม่ระบุ</span>'):'—'}</td>
+              <td onclick="event.stopPropagation()">${coordCell}</td>
+              ${canAdd ? `<td><button class="action-dots" onclick="event.stopPropagation();editSample(${t.id},'${step.id}',${si})" title="แก้ไข"><i class="ti ti-pencil" aria-hidden="true"></i></button></td>` : ''}
+            </tr>${expandable ? `<tr id="detail-${rowId}" style="display:none"><td colspan="6" style="background:var(--bg);padding:14px 18px;font-size:12px">
+              <div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">ชื่อ Sample</div>
+                <div style="color:var(--text2)">${s.name||'—'}</div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">แนบไฟล์หลักฐาน (Actual Result) <span style="color:var(--red)">*</span></div>
+                ${(s.files && s.files.length) ? `<div style="display:flex;flex-wrap:wrap;gap:6px">
+                  ${(s.files||[]).map(f=>`<span class="sop-pill" style="cursor:pointer" onclick="event.stopPropagation();showToast('ไฟล์: ${f.replace(/'/g,"&#39;")}')"><i class="ti ti-paperclip" aria-hidden="true"></i> ${f}</span>`).join('')}
+                </div>` : `<span style="color:var(--text3)">ไม่มีไฟล์แนบ</span>`}
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">Actual Result</div>
+                <div>${ctResultBadge(s.result)}</div>
+              </div>
+              ${(s.result==='failed'||s.result==='na') ? `<div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">Reason / หมายเหตุ <span style="color:var(--red)">*</span></div>
+                <div style="color:var(--text2)">${s.reason||'—'}</div>
+              </div>` : ''}
+              ${s.result==='failed' ? `<div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">Corrective Action <span style="color:var(--red)">*</span></div>
+                <div style="color:var(--text2)">${s.ca||'—'}</div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">Target / Completed Date <span style="color:var(--red)">*</span></div>
+                <div style="color:var(--text2)">${s.targetDate||'—'}${targetDateHint(s.targetDate)}</div>
+              </div>
+              <div>
+                <div style="font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;font-size:11px;letter-spacing:.05em">แนบไฟล์ (Corrective Action) <span style="color:var(--red)">*</span></div>
+                ${(s.caFiles && s.caFiles.length) ? `<div style="display:flex;flex-wrap:wrap;gap:6px">
+                  ${(s.caFiles||[]).map(f=>`<span class="sop-pill" style="cursor:pointer" onclick="event.stopPropagation();showToast('ไฟล์ CA: ${f.replace(/'/g,"&#39;")}')"><i class="ti ti-paperclip" aria-hidden="true"></i> ${f}</span>`).join('')}
+                </div>` : `<span style="color:var(--text3)">ไม่มีไฟล์แนบ</span>`}
+              </div>` : ''}
+            </td></tr>` : ''}${(_ctSampleFormOpen && _ctSampleFormOpen.stepId === step.id && _ctSampleFormOpen.editIdx === si) ? `<tr><td colspan="${canAdd?7:6}" style="padding:0">${renderInlineSampleForm(t, step, si)}</td></tr>` : ''}`;
+            }).join('')
+            : `<tr><td colspan="${canAdd?7:6}" style="text-align:center;color:var(--text3);padding:16px;font-size:13px">ยังไม่มี sample — กด "เพิ่ม Sample"</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      ${(_ctSampleFormOpen && _ctSampleFormOpen.stepId === step.id && _ctSampleFormOpen.editIdx === undefined) ? renderInlineSampleForm(t, step, undefined) : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('ct-d-step-tables').innerHTML = html;
+}
+
+function renderCtFindings(t) {
+  const card = document.getElementById('ct-findings-card');
+  const pendingFindings = t.findings.filter(f => ['pending','draft','pending_approval','pending_2nd'].includes(f.status2nd));
+  if (!_ctDetailFromPca || !pendingFindings.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  document.getElementById('ct-findings-body').innerHTML = pendingFindings.map((f,i) => {
+    const origIdx = t.findings.indexOf(f);
+    const stepIdx = t.steps.findIndex(s=>s.id===f.stepId);
+    const caStatusHtml = f.status2nd==='complete'
+      ? '<span class="badge badge-pass">Completed</span>'
+      : f.status2nd==='pending_approval'
+      ? '<span class="badge badge-inreview">Pending BU Approver</span>'
+      : f.status2nd==='pending_2nd'
+      ? '<span class="badge badge-inreview">Pending IBCO Coordinator</span>'
+      : f.status2nd==='draft'
+      ? '<span class="badge badge-na">Save Draft</span>'
+      : '<span class="badge badge-fail">Pending</span>';
+    const lastRev = f.revisions && f.revisions.length ? f.revisions[f.revisions.length-1] : null;
+    const editIcon = (f.status2nd==='pending' || f.status2nd==='draft') && currentRole==='ibco'
+      ? '<button class="action-dots" style="margin-left:6px" onclick="openCaRevision('+t.id+','+origIdx+')" title="แก้ไข CA"><i class="ti ti-pencil" aria-hidden="true"></i></button>'
+      : '';
+    return '<tr>'
+      + '<td style="font-size:12px;color:var(--text2)">Step '+(stepIdx+1)+'</td>'
+      + '<td style="font-size:13px;max-width:180px">'+f.sampleName+'</td>'
+      + '<td style="font-size:13px;max-width:180px">'+(f.ca || '<span style="color:var(--red-text);font-size:12px">ยังไม่ระบุ</span>')+(lastRev ? '<div style="font-size:11px;color:var(--text3);margin-top:2px">แก้ไขล่าสุด: '+lastRev.date+'</div>' : '')+'</td>'
+      + '<td style="white-space:nowrap">'+caStatusHtml+editIcon+'</td>'
+      + '</tr>';
+  }).join('');
+
+  // Action bar
+  const existingBar = card.querySelector('.pca-action-bar');
+  if (existingBar) existingBar.remove();
+  const hasPending  = pendingFindings.some(f => f.status2nd === 'pending');
+  const hasDraft    = pendingFindings.some(f => f.status2nd === 'draft');
+  const hasApproval = pendingFindings.some(f => f.status2nd === 'pending_approval');
+  const has2nd      = pendingFindings.some(f => f.status2nd === 'pending_2nd');
+  let barHtml = '';
+  if (currentRole === 'ibco' && (hasPending || hasDraft)) {
+    barHtml = `<div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="closeCtDetail()"><i class="ti ti-x" aria-hidden="true"></i>ยกเลิก</button>
+      <button class="btn" onclick="saveCaRevisionDraftAll(${t.id})"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="submitAllCaRevisions(${t.id})"><i class="ti ti-send" aria-hidden="true"></i>Submit</button>
+    </div>`;
+  } else if (currentRole === 'ibco' && hasApproval) {
+    barHtml = `<span style="font-size:12px;color:var(--amber);background:var(--amber-light);padding:6px 12px;border-radius:var(--radius-sm)"><i class="ti ti-clock" aria-hidden="true"></i> รอ BU Approver</span>`;
+  } else if (currentRole === 'ibco' && has2nd) {
+    barHtml = `<span style="font-size:12px;color:var(--accent);background:var(--accent-light);padding:6px 12px;border-radius:var(--radius-sm)"><i class="ti ti-clock" aria-hidden="true"></i> รอ IBCO Coordinator</span>`;
+  } else if (currentRole === 'bu_approver' && hasApproval) {
+    barHtml = `<div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="bulkReturnCa(${t.id})"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
+      <button class="btn btn-primary" onclick="bulkApproveCa(${t.id})"><i class="ti ti-signature" aria-hidden="true"></i>Approve</button>
+    </div>`;
+  } else if (currentRole === 'coordinator' && has2nd) {
+    barHtml = `<div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="bulkRejectCa(${t.id})"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
+      <button class="btn btn-primary" onclick="bulkCompleteCa(${t.id})"><i class="ti ti-circle-check" aria-hidden="true"></i>Complete</button>
+    </div>`;
+  }
+  if (barHtml) {
+    const bar = document.createElement('div');
+    bar.className = 'pca-action-bar';
+    bar.style.cssText = 'padding:14px 18px;border-top:1px solid var(--border)';
+    bar.innerHTML = barHtml;
+    card.appendChild(bar);
+  }
+}
+
+function renderCtSubmitBar(t) {
+  const bar = document.getElementById('ct-submit-bar');
+  if ((t.status === 'in_progress' || t.status === 'draft') && currentRole === 'ibco') {
+    bar.innerHTML = `<div style="display:flex;gap:8px">
+      <button class="btn" onclick="saveDraft(${t.id});this.disabled=true;this.innerHTML='<i class=\\'ti ti-check\\' aria-hidden=\\'true\\'></i>Saved'"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="submitCtTest(${t.id})"><i class="ti ti-send" aria-hidden="true"></i>Submit</button>
+    </div>`;
+  } else if ((t.status === 'in_progress' || t.status === 'draft') && currentRole !== 'ibco') {
+    if (t.status === 'draft' && currentRole === 'coordinator') {
+      bar.innerHTML = `<button class="btn btn-primary" onclick="openCtEdit(${t.id})"><i class="ti ti-pencil" aria-hidden="true"></i>แก้ไข CT</button>`;
+    } else {
+      bar.innerHTML = '';
+    }
+  } else if (t.status === 'pending_approval' && currentRole === 'bu_approver') {
+    bar.innerHTML = `<div style="display:flex;gap:8px">
+      <button class="btn" onclick="openCtRejectModal(${t.id})" style="color:var(--red-text);border-color:var(--red-light)"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
+      <button class="btn btn-primary" onclick="approvalCtTest(${t.id})"><i class="ti ti-signature" aria-hidden="true"></i>Approve</button>
+    </div>`;
+  } else if (t.status === 'pending_approval' && currentRole !== 'bu_approver') {
+    bar.innerHTML = `<span style="font-size:12px;color:var(--amber);background:var(--amber-light);padding:6px 12px;border-radius:var(--radius-sm)"><i class="ti ti-clock" aria-hidden="true"></i> Waiting for ${t.reviewer} approval</span>`;
+  } else if (t.status === 'pending_review' && currentRole === 'coordinator') {
+    bar.innerHTML = `<div style="display:flex;gap:8px">
+      <button class="btn" onclick="rejectCtTest(${t.id})" style="color:var(--red-text);border-color:var(--red-light)"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
+      <button class="btn" onclick="saveDraft(${t.id});this.disabled=true;this.innerHTML='<i class=\\'ti ti-check\\' aria-hidden=\\'true\\'></i>Saved'"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
+      <button class="btn btn-primary" onclick="approveCtTest(${t.id})"><i class="ti ti-circle-check" aria-hidden="true"></i>Approve</button>
+    </div>`;
+  } else if (t.status === 'pending_review' && currentRole !== 'coordinator') {
+    bar.innerHTML = `<span style="font-size:12px;color:var(--green);background:var(--green-light);padding:6px 12px;border-radius:var(--radius-sm)"><i class="ti ti-circle-check" aria-hidden="true"></i> ${t.reviewer} approved</span>`;
+  } else {
+    bar.innerHTML = '';
+  }
+}
+
+function saveDraft(id) {
+  const t = ctTests.find(x=>x.id===id);
+  if (t && t.status === 'in_progress') t.status = 'draft';
+  renderControlList();
+  updateFindingBadge();
+}
+
+// keep old renderCtDetailActions as no-op (replaced by renderCtSubmitBar)
+function renderCtDetailActions(t) {}
+
+function submitCtTest(id) {
+  const t = ctTests.find(x=>x.id===id);
+  // validate all steps have required sample count
+  if (t.sampleSize || t.steps.some(s=>s.sampleSize)) {
+    for (const step of t.steps) {
+      const required = step.sampleSize || t.sampleSize || 0;
+      if (!required) continue;
+      const count = (t.samples[step.id]||[]).length;
+      if (count < required) {
+        showToast('Step "'+step.details.substring(0,30)+'..." ยังมี '+count+'/'+required+' sample');
+        return;
+      }
+    }
+  }
+  t.status = 'pending_approval';
+  openCtDetail(id);
+}
+
+// ── Sample modal (legacy) ──────────────────────────────────────────
+function showFileNames(inputId, listId) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  if (!list) return;
+  const files = Array.from(input.files || []);
+  list.innerHTML = files.map(f =>
+    `<span style="font-size:11px;background:var(--gray-light);padding:2px 8px;border-radius:4px;color:var(--text2)"><i class="ti ti-paperclip" style="font-size:11px" aria-hidden="true"></i> ${f.name}</span>`
+  ).join('');
+}
+
+function saveSample(isDraft) {
+  const name   = document.getElementById('isf-name').value.trim();
+  const result = document.getElementById('isf-result').value;
+  const reason = document.getElementById('isf-reason')?.value.trim() || '';
+  const ca     = document.getElementById('isf-ca')?.value.trim() || '';
+  const targetDate = document.getElementById('isf-target-date')?.value || '';
+  const filesInput   = document.getElementById('isf-files');
+  const caFilesInput = document.getElementById('isf-ca-files');
+  if (!isDraft) {
+    if (!name) { showToast('กรุณาระบุชื่อ Sample'); return; }
+    if ((result === 'failed' || result === 'na') && !reason) {
+      showToast('กรุณาระบุ Reason'); return;
+    }
+    if (result === 'failed' && !ca) {
+      showToast('กรุณาระบุ Corrective Action'); return;
+    }
+    if (result === 'failed' && !targetDate) {
+      showToast('กรุณาระบุ Target / Completed Date'); return;
+    }
+  }
+  const fileNames   = filesInput?.files   ? Array.from(filesInput.files).map(f=>f.name)   : [];
+  const caFileNames = caFilesInput?.files ? Array.from(caFilesInput.files).map(f=>f.name) : [];
+  const {testId, stepId, editIdx} = _ctSampleCtx;
+  const t = ctTests.find(x=>x.id===testId);
+  if (!t.samples[stepId]) t.samples[stepId] = [];
+  if (editIdx !== undefined) {
+    // Edit mode — update existing sample
+    const old = t.samples[stepId][editIdx];
+    t.samples[stepId][editIdx] = {...old, name, result, reason, ca, targetDate: result==='failed' ? targetDate : '', isDraft: !!isDraft,
+      files: fileNames.length ? fileNames : (old.files||[]),
+      caFiles: caFileNames.length ? caFileNames : (old.caFiles||[])};
+    // Update findings if was/is failed and not a draft
+    t.findings = t.findings.filter(f => !(f.stepId===stepId && f.sampleName===old.name));
+    if (result==='failed' && !isDraft) t.findings.push({stepId, sampleName:name, ca, targetDate, status2nd:(targetDate && targetDate <= today) ? 'complete' : 'pending'});
+  } else {
+    t.samples[stepId].push({id:'s'+(t.samples[stepId].length+1), name, result, reason, ca, targetDate: result==='failed' ? targetDate : '', isDraft: !!isDraft, files: fileNames, caFiles: caFileNames});
+    if (result==='failed' && !isDraft) t.findings.push({stepId, sampleName:name, ca, targetDate, status2nd:(targetDate && targetDate <= today) ? 'complete' : 'pending'});
+  }
+  _ctSampleFormOpen = null;
+  _ctSampleCtx = null;
+  _ctSampleFormDraft = null;
+  openCtDetail(testId);
+  showToast(isDraft ? 'บันทึก Draft แล้ว' : 'บันทึก Sample แล้ว' + (result==='failed' ? ' — บันทึก Finding แล้ว' : ''));
+}
+
+// ── Corrective action (kept for findings table edit) ──────────────
+function editSample(testId, stepId, idx) {
+  _ctSampleCtx = {testId, stepId, editIdx: idx};
+  _ctSampleFormOpen = {stepId, editIdx: idx};
+  _ctSampleFormDraft = null;
+  const t = ctTests.find(x=>x.id===testId);
+  renderCtStepTables(t);
+}
+
+
+
+function ctBuChanged() {
+  ['ct-keyprocess-input','ct-keyprocess-val','ct-tester-input','ct-tester-val',
+   'ct-reviewer-input','ct-reviewer-val','ct-coord-input','ct-coord-val'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  const sopEl = document.getElementById('ct-sop');
+  if (sopEl) sopEl.innerHTML = '<option value="">-- เลือก --</option>';
+}
+
+function acSearchRisks(inputId, listId) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  const q = input.value.trim().toLowerCase();
+  const selectedBU = document.getElementById('ct-bu')?.value || '';
+
+  // Only show Key Processes that have a completed Risk Assessment
+  const completedKPs = new Set(risks.filter(r => r.riskStatus === 'completed').map(r => r.name));
+  const pool = (selectedBU ? templates.filter(t => t.bu === selectedBU) : templates)
+    .filter(t => completedKPs.has(t.keyProcess));
+
+  const uniqKP = [...new Map(pool.map(t => [t.keyProcess, t])).values()];
+  const filtered = q ? uniqKP.filter(t => t.keyProcess.toLowerCase().includes(q)) : uniqKP;
+  document.querySelectorAll('.autocomplete-list').forEach(l => { if(l.id!==listId) l.classList.remove('open'); });
+  if (!filtered.length) { list.classList.remove('open'); return; }
+  const hiddenId = inputId.replace('-input','-val');
+  list.innerHTML = filtered.map(t =>
+    `<div class="autocomplete-item" data-input="${inputId}" data-list="${listId}" data-hidden="${hiddenId}" data-value="${t.keyProcess.replace(/"/g,'&quot;')}">
+      <div>${t.keyProcess}</div><div class="ac-sub">${t.bu||''} — ${t.sop||''}</div>
+    </div>`
+  ).join('');
+  list.classList.add('open');
+}
+
+// Auto-fill CT form fields from template when Key Process is selected
+function ctCascade(keyProcess) {
+  const selectedBU = document.getElementById('ct-bu')?.value || '';
+  const match = templates.find(t => t.keyProcess === keyProcess && (!selectedBU || t.bu === selectedBU))
+             || templates.find(t => t.keyProcess === keyProcess);
+  if (!match) return;
+  // Set BU dropdown if not already set
+  const buEl = document.getElementById('ct-bu');
+  if (buEl && !buEl.value && match.bu) buEl.value = match.bu;
+  // Fill SOP dropdown
+  const sopEl = document.getElementById('ct-sop');
+  if (sopEl) {
+    const relatedSOPs = [...new Set(templates.filter(t => t.bu === match.bu).map(t => t.sop).filter(Boolean))];
+    sopEl.innerHTML = `<option value="">-- เลือก --</option>` +
+      relatedSOPs.map(s => `<option value="${s}" ${s===match.sop?'selected':''}>${s}</option>`).join('');
+  }
+  // Fill person fields
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.value = val||''; };
+  set('ct-tester-input',   match.ibco);     set('ct-tester-val',   match.ibco);
+  set('ct-reviewer-input', match.reviewer); set('ct-reviewer-val', match.reviewer);
+  set('ct-coord-input', match.coordinator); set('ct-coord-val',    match.coordinator);
+}
+
+let _ctEditId = null;
+
+function openCtSetupModal() {
+  _ctEditId = null;
+  ctSteps = [];
+  ['ct-reviewer-input','ct-reviewer-val','ct-tester-input','ct-tester-val',
+   'ct-coord-input','ct-coord-val','ct-keyprocess-input','ct-keyprocess-val',
+   'ct-period-start','ct-period-end'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  // Populate BU dropdown from templates
+  const buEl = document.getElementById('ct-bu');
+  if (buEl) {
+    const allBUs = [...new Set(templates.map(t=>t.bu).filter(Boolean))];
+    buEl.innerHTML = '<option value="">-- เลือก BU --</option>' +
+      allBUs.map(b=>`<option value="${b}">${b}</option>`).join('');
+  }
+  // Reset SOP
+  const sopEl = document.getElementById('ct-sop');
+  if (sopEl) sopEl.innerHTML = '<option value="">-- เลือก --</option>';
+  document.getElementById('ct-create-view').querySelector('div[style*="font-size:15px"]').textContent = 'สร้าง Control Test ใหม่';
+  renderCtStepsBuilder();
+  document.getElementById('ct-list-view').style.display = 'none';
+  document.getElementById('ct-detail-view').style.display = 'none';
+  document.getElementById('ct-create-view').style.display = 'block';
+}
+
+function openCtEdit(id) {
+  const t = ctTests.find(x=>x.id===id);
+  if (!t) return;
+  _ctEditId = id;
+  // Pre-fill steps
+  ctSteps = t.steps.map(s=>({...s}));
+  // Pre-fill fields
+  const set = (elId, val) => { const el=document.getElementById(elId); if(el) el.value=val||''; };
+  set('ct-keyprocess-input', t.keyProcess);
+  set('ct-keyprocess-val', t.keyProcess);
+  set('ct-tester-input', t.tester);
+  set('ct-tester-val', t.tester);
+  set('ct-reviewer-input', t.reviewer);
+  set('ct-reviewer-val', t.reviewer);
+  set('ct-coord-input', t.coordinator);
+  set('ct-coord-val', t.coordinator);
+  if (t.period && t.period.includes(' to ')) {
+    const [ps, pe] = t.period.split(' to ');
+    set('ct-period-start', ps); set('ct-period-end', pe);
+  }
+  // Pre-fill SOP
+  const sopEl = document.getElementById('ct-sop');
+  if (sopEl) sopEl.value = t.sop || '';
+  document.getElementById('ct-create-view').querySelector('div[style*="font-size:15px"]').textContent = 'แก้ไข Control Test';
+  renderCtStepsBuilder();
+  document.getElementById('ct-list-view').style.display = 'none';
+  document.getElementById('ct-detail-view').style.display = 'none';
+  document.getElementById('ct-create-view').style.display = 'block';
+}
+
+function closeCtCreate() {
+  document.getElementById('ct-create-view').style.display = 'none';
+  document.getElementById('ct-list-view').style.display = 'block';
+  renderControlList();
+}
+
+function saveCtTest(isDraft) {
+  const ps = document.getElementById('ct-period-start').value.trim();
+  const pe = document.getElementById('ct-period-end').value.trim();
+  const period = (ps && pe) ? ps + ' to ' + pe : (ps || pe || '');
+  const keyProc  = document.getElementById('ct-keyprocess-val').value || document.getElementById('ct-keyprocess-input').value.trim();
+  if (!isDraft) {
+    if (!keyProc)  { showToast('กรุณาระบุ Key Process'); return; }
+    if (!period)   { showToast('กรุณาระบุ Period'); return; }
+    if (!ctSteps.length)  { showToast('กรุณาเพิ่มอย่างน้อย 1 Step'); return; }
+    const vSteps = ctSteps.filter(s=>s.details.trim());
+    if (!vSteps.length) { showToast('กรุณากรอก Step Details'); return; }
+  }
+  const validSteps = isDraft ? ctSteps : ctSteps.filter(s=>s.details.trim());
+  // Sync sample names from DOM, re-assign stable ids, then build samples — all in one pass
+  const stepsToSave = validSteps.map((s, idx) => {
+    const newId = String(idx + 1);
+    const size = s.sampleSize || 0;
+    let sampleNames = s.sampleNames || '';
+    if (size > 0) {
+      const names = [];
+      for (let k = 0; k < size; k++) {
+        const el = document.getElementById('ct-sname-'+ctSteps.indexOf(s)+'-'+k);
+        names.push(el ? el.value.trim() : (sampleNames.split(',').map(n=>n.trim())[k]||''));
+      }
+      sampleNames = names.filter(Boolean).join(', ');
+    }
+    return {...s, id: newId, sampleNames};
+  });
+  const samples = {};
+  stepsToSave.forEach(s => {
+    if (s.sampleNames && s.sampleNames.trim()) {
+      samples[s.id] = s.sampleNames.split(',').map((n,i) => ({
+        id:'s'+(i+1), name:n.trim(), result:'', reason:'', ca:'',
+        targetDate:'', isDraft:true, files:[], caFiles:[], coordReview:{rating:'',comment:'',submitted:false,_editing:false}
+      })).filter(x=>x.name);
+    } else {
+      samples[s.id] = [];
+    }
+  });
+  // Edit mode: update existing CT
+  if (_ctEditId !== null) {
+    const t = ctTests.find(x=>x.id===_ctEditId);
+    if (t) {
+      t.keyProcess = keyProc || '(Draft)';
+      t.name = keyProc || '(Draft)';
+      t.sop = document.getElementById('ct-sop').value;
+      t.period = period;
+      t.tester = document.getElementById('ct-tester-val').value || document.getElementById('ct-tester-input').value;
+      t.reviewer = document.getElementById('ct-reviewer-val').value || document.getElementById('ct-reviewer-input').value;
+      t.coordinator = document.getElementById('ct-coord-val').value || document.getElementById('ct-coord-input').value;
+      t.steps = stepsToSave;
+      if (!isDraft) t.status = 'in_progress';
+      // merge: keep existing samples, add pre-filled samples from builder for new steps
+      stepsToSave.forEach(s => {
+        if (!t.samples[s.id] || t.samples[s.id].length === 0) {
+          if (s.sampleNames && s.sampleNames.trim()) {
+            t.samples[s.id] = s.sampleNames.split(',').map((n,i) => ({
+              id:'s'+(i+1), name:n.trim(), result:'', reason:'', ca:'',
+              targetDate:'', isDraft:true, files:[], caFiles:[],
+              coordReview:{rating:'',comment:'',submitted:false,_editing:false}
+            })).filter(x=>x.name);
+          } else {
+            t.samples[s.id] = [];
+          }
+        }
+      });
+    }
+    _ctEditId = null;
+    closeCtCreate();
+    showToast(isDraft ? 'บันทึก Draft แล้ว' : 'อัปเดต Control Test แล้ว');
+    return;
+  }
+  // Create mode
+  const dupCt = ctTests.find(t2 =>
+    t2.keyProcess === (keyProc||'(Draft)') &&
+    t2.sop === document.getElementById('ct-sop').value &&
+    t2.period === period
+  );
+  if (dupCt && !isDraft) {
+    showToast('⚠️ Control Test นี้ถูก create ไปแล้ว (KP: '+(keyProc||'')+(period?' | '+period:'')+')');
+    return;
+  }
+  ctTests.push({
+    id: nextCtId++,
+    name: keyProc || '(Draft)',
+    keyProcess: keyProc || '(Draft)',
+    bu: document.getElementById('ct-bu')?.value || '',
+    sop: document.getElementById('ct-sop').value,
+    period, sampleSize: 0,
+    tester:      document.getElementById('ct-tester-val').value || document.getElementById('ct-tester-input').value,
+    reviewer:    document.getElementById('ct-reviewer-val').value || document.getElementById('ct-reviewer-input').value,
+    coordinator: document.getElementById('ct-coord-val').value || document.getElementById('ct-coord-input').value,
+    status: isDraft ? 'draft' : 'in_progress',
+    steps: stepsToSave, samples, findings: [],
+    approvedBy:null, approvedAt:null, reviewedBy:null, reviewedAt:null,
+  });
+  closeCtCreate();
+  showToast(isDraft ? 'บันทึก Draft แล้ว' : 'สร้าง Control Test แล้ว');
+}
+function renderCtStepsBuilder() {
+  const el = document.getElementById('ct-steps-builder');
+  if (!ctSteps.length) {
+    el.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text3);font-size:13px;border:1px dashed var(--border2);border-radius:var(--radius-sm)">กด "เพิ่ม Step" เพื่อกำหนดขั้นตอนการทดสอบ</div>`;
+    return;
+  }
+  el.innerHTML = ctSteps.map((s,i) => {
+    const size = s.sampleSize || 0;
+    // Build individual sample name inputs based on sampleSize
+    let sampleInputs = '';
+    if (size > 0) {
+      const names = s.sampleNames ? s.sampleNames.split(',').map(n=>n.trim()) : [];
+      sampleInputs = Array.from({length: size}, (_,k) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:12px;color:var(--text3);min-width:64px">Sample ${k+1}</span>
+          <input type="text" id="ct-sname-${i}-${k}" value="${names[k]||''}"
+            oninput="ctUpdateSampleName(${i},${k},this.value)"
+            placeholder="เช่น PO-00${k+1}"
+            style="flex:1;padding:6px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit">
+        </div>`).join('');
+    }
+    return `
+    <div style="border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:600;color:var(--accent)">Step ${i+1}</span>
+        <button onclick="removeCtStep(${i}); event.stopPropagation()" style="background:none;border:none;cursor:pointer;color:var(--red);padding:4px 6px;border-radius:4px;font-size:16px;line-height:1;pointer-events:auto" title="ลบ Step"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+      <div class="form-field" style="margin-bottom:8px">
+        <label>Step Details *</label>
+        <input type="text" id="ct-step-details-${i}" value="${s.details.replace(/"/g,'&quot;')}"
+          oninput="ctSteps[${i}].details=this.value" placeholder="อธิบายขั้นตอนการทดสอบ">
+      </div>
+      <div class="form-field" style="margin-bottom:8px">
+        <label>Expected Result *</label>
+        <input type="text" id="ct-step-expected-${i}" value="${s.expected.replace(/"/g,'&quot;')}"
+          oninput="ctSteps[${i}].expected=this.value" placeholder="ผลที่ควรจะเป็น">
+      </div>
+      <div class="form-field" style="margin-bottom:${size>0?'8px':'0'}">
+        <label>Sample Size (จำนวน) *</label>
+        <input type="number" min="1" max="100" id="ct-step-size-${i}" value="${size||''}"
+          oninput="ctSteps[${i}].sampleSize=parseInt(this.value)||0; renderCtStepsBuilder()"
+          placeholder="เช่น 5" style="max-width:120px">
+      </div>
+      ${size > 0 ? `
+      <div class="form-field" style="margin-bottom:0">
+        <label>ชื่อ Sample <span style="font-size:11px;color:var(--text3);font-weight:400">(${size} รายการ)</span></label>
+        ${sampleInputs}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function ctUpdateSampleName(stepIdx, sampleIdx, value) {
+  const names = ctSteps[stepIdx].sampleNames
+    ? ctSteps[stepIdx].sampleNames.split(',').map(n=>n.trim())
+    : [];
+  while (names.length <= sampleIdx) names.push('');
+  names[sampleIdx] = value;
+  ctSteps[stepIdx].sampleNames = names.join(', ');
+}
+
+function ctStepSave(i) {
+  const s = ctSteps[i];
+  if (!s.details.trim()) { showToast('กรุณากรอก Step Details'); return; }
+  if (!s.expected.trim()) { showToast('กรุณากรอก Expected Result'); return; }
+  if (!s.sampleSize) { showToast('กรุณากรอก Sample Size'); return; }
+  s._saved = true;
+  showToast(`Step ${i+1} saved`);
+}
+
+function ctStepDraft(i) {
+  ctSteps[i]._draft = true;
+  showToast(`Step ${i+1} saved as draft`);
+}
+
+function ctStepCancel(i) {
+  if (ctSteps[i]._saved || ctSteps[i]._draft) {
+    // just clear unsaved edits — keep the step
+    showToast('ยกเลิกการแก้ไข');
+  } else {
+    ctSteps.splice(i, 1);
+    renderCtStepsBuilder();
+  }
+}
+
+function downloadCSV(rows, filename) {
+  const bom = '\uFEFF';
+  const csv = bom + rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = filename; a.click();
+  showToast('Export สำเร็จ');
+}
+
+function addCtStep() {
+  ctSteps.push({id: String(ctSteps.length+1), details:'', expected:'', sampleNames:'', sampleSize:0, _saved:false, _draft:false});
+  renderCtStepsBuilder();
+}
+
+function removeCtStep(i) {
+  ctSteps.splice(i, 1);
+  renderCtStepsBuilder();
+}
+
+function approvalCtTest(id) {
+  const t = ctTests.find(x=>x.id===id);
+  t.status = 'pending_review';
+  t.approvedAt = today;
+  openCtDetail(id);
+}
+
+function approveCtTest(id) {
+  const t = ctTests.find(x=>x.id===id);
+  // Validate all samples have IBCO Coordinator filled
+  const incomplete = [];
+  t.steps.forEach(function(step) {
+    (t.samples[step.id]||[]).forEach(function(s, si) {
+      const cr = s.coordReview || {};
+      if (!cr.rating) { incomplete.push(s.name||'Sample '+(si+1)); return; }
+      if ((cr.rating==='sufficient_remark'||cr.rating==='improvement') && !cr.comment) {
+        incomplete.push(s.name||'Sample '+(si+1));
+      }
+    });
+  });
+  if (incomplete.length) {
+    showToast('กรุณากรอก IBCO Coordinator ให้ครบก่อน: '+incomplete.slice(0,2).join(', ')+(incomplete.length>2?' และอื่นๆ':''));
+    return;
+  }
+  t.status = 'completed';
+  t.reviewedAt = today;
+  openCtDetail(id);
+}
+
+function rejectCtTest(id, reason) {
+  const t = ctTests.find(x=>x.id===id);
+  t.status = 'in_progress';
+  if (reason) {
+    if (!t.rejectionNotes) t.rejectionNotes = [];
+    t.rejectionNotes.push({date: today, by: getCurrentUserName(), reason: reason});
+  }
+  openCtDetail(id);
+}
+
+let _ctRejectId = null;
+function openCtRejectModal(id) {
+  _ctRejectId = id;
+  document.getElementById('ct-reject-reason').value = '';
+  document.getElementById('modal-ct-reject').classList.add('open');
+}
+function confirmRejectCtTest() {
+  const reason = document.getElementById('ct-reject-reason').value.trim();
+  closeModal('modal-ct-reject');
+  rejectCtTest(_ctRejectId, reason);
+}
+
+function approveFinding(testId, idx) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings[idx].status2nd = 'complete';
+  renderCtFindings(t);
+  updateFindingBadge();
+}
+
+function rejectFinding(testId, idx) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings[idx].status2nd = 'pending';
+  renderCtFindings(t);
+}
+
+// Bulk CA actions for PCA detail action bar
+function bulkApproveCa(testId) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings.forEach(f => { if (f.status2nd === 'pending_approval') f.status2nd = 'pending_2nd'; });
+  openCtDetail(testId);
+  updateFindingBadge();
+}
+function bulkReturnCa(testId) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings.forEach(f => { if (f.status2nd === 'pending_approval') f.status2nd = 'pending'; });
+  openCtDetail(testId);
+  updateFindingBadge();
+}
+function bulkCompleteCa(testId) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings.forEach(f => { if (f.status2nd === 'pending_2nd') f.status2nd = 'complete'; });
+  openCtDetail(testId);
+  updateFindingBadge();
+}
+function bulkRejectCa(testId) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings.forEach(f => { if (f.status2nd === 'pending_2nd') f.status2nd = 'pending'; });
+  openCtDetail(testId);
+  updateFindingBadge();
+}
+
+let _caRevCtx = null;
+
+function openCaRevision(testId, findingIdx) {
+  const t = ctTests.find(x=>x.id===testId);
+  const f = t.findings[findingIdx];
+  _caRevCtx = {testId, findingIdx};
+  const stepSamples = t.samples[f.stepId] || [];
+  const origSample = stepSamples.find(s=>s.name===f.sampleName);
+  document.getElementById('car-finding-name').textContent = f.sampleName;
+  document.getElementById('car-old-ca').textContent = f.ca || '(ไม่ได้ระบุ)';
+  document.getElementById('car-old-reason').textContent = origSample ? origSample.reason || '(ไม่ได้ระบุ)' : '(ไม่ได้ระบุ)';
+  // Pre-fill from last draft/revision if exists
+  const lastRev = f.revisions && f.revisions.length ? f.revisions[f.revisions.length-1] : null;
+  document.getElementById('car-date').value = lastRev ? lastRev.date || '' : '';
+  document.getElementById('car-ca').value = lastRev ? lastRev.ca || f.ca || '' : f.ca || '';
+  document.getElementById('car-files').value = '';
+  document.getElementById('car-file-list').innerHTML = lastRev && lastRev.files && lastRev.files.length
+    ? lastRev.files.map(function(fn){return '<span style="font-size:11px;background:var(--gray-light);padding:2px 8px;border-radius:4px;color:var(--text2)">'+fn+'</span>';}).join('')
+    : '';
+  document.getElementById('modal-ca-revision').classList.add('open');
+}
+
+function saveCaRevisionForm(isDraft) {
+  const date  = document.getElementById('car-date').value;
+  const ca    = document.getElementById('car-ca').value.trim();
+  const files = Array.from(document.getElementById('car-files').files || []).map(function(f){return f.name;});
+  if (!date)  { showToast('กรุณาระบุวันที่แก้ไขเสร็จ'); return; }
+  if (!ca)    { showToast('กรุณาระบุ Corrective Action'); return; }
+  if (!isDraft && !files.length) { showToast('กรุณาแนบไฟล์หลักฐาน'); return; }
+  const t = ctTests.find(x=>x.id===_caRevCtx.testId);
+  const f = t.findings[_caRevCtx.findingIdx];
+  if (!f.revisions) f.revisions = [];
+  f.revisions.push({date:date, ca:ca, files:files, submittedAt:today, isDraft:!!isDraft});
+  f.ca = ca;
+  f.status2nd = isDraft ? 'draft' : 'pending';
+  closeModal('modal-ca-revision');
+  openCtDetail(_caRevCtx.testId);
+}
+
+function saveCaRevisionDraftAll(testId) {
+  // Save draft — mark all pending findings as draft without submitting
+  const t = ctTests.find(x=>x.id===testId);
+  const actionable = (t.findings||[]).filter(f => f.status2nd === 'pending');
+  actionable.forEach(f => { f.status2nd = 'draft'; });
+  openCtDetail(testId);
+  showToast('บันทึก Draft แล้ว');
+}
+
+function submitAllCaRevisions(testId) {
+  const t = ctTests.find(x=>x.id===testId);
+  const actionable = (t.findings||[]).filter(f => f.status2nd === 'pending' || f.status2nd === 'draft');
+  const ready = actionable.filter(f => {
+    const lastRev = f.revisions && f.revisions.length ? f.revisions[f.revisions.length-1] : null;
+    return f.ca && lastRev && lastRev.date;
+  });
+  if (!ready.length) {
+    showToast('กรุณากด "แก้ไข CA" และกรอกข้อมูลอย่างน้อย 1 รายการก่อน Submit');
+    return;
+  }
+  ready.forEach(f => {
+    const lastRev = f.revisions[f.revisions.length-1];
+    lastRev.isDraft = false;
+    f.status2nd = 'pending_approval';
+  });
+  openCtDetail(testId);
+}
+
+
+
+function approveCaRevision(testId, findingIdx) {
+  const t = ctTests.find(x=>x.id===testId);
+  t.findings[findingIdx].status2nd = 'pending_2nd';
+  openCtDetail(testId);
+}
+
+function reviewCaRevision(testId, findingIdx, action) {
+  const t = ctTests.find(x=>x.id===testId);
+  const f = t.findings[findingIdx];
+  f.status2nd = action === 'complete' ? 'complete' : 'pending';
+  openCtDetail(testId);
+}
+
+
+function renderPendingCA() {
+  const body = document.getElementById('pca-body');
+  const stF  = document.getElementById('pca-filter-status')?.value || '';
+  const sopF = document.getElementById('pca-filter-sop')?.value || '';
+  const rows = [];
+  ctTests.forEach(function(t) {
+    // Role filter by status (no name matching — mock system)
+    if (currentRole === 'ibco' && !['in_progress','pending_approval','pending_review','completed'].includes(t.status)) {
+      const hasRelevant = (t.findings||[]).some(f => ['pending','draft','complete'].includes(f.status2nd));
+      if (!hasRelevant) return;
+    }
+    if (currentRole === 'bu_approver' && !['pending_approval','pending_review','completed'].includes(t.status)) {
+      const hasRelevant = (t.findings||[]).some(f => ['pending_approval','complete'].includes(f.status2nd));
+      if (!hasRelevant) return;
+    }
+    // coordinator sees all
+    if (sopF && t.sop !== sopF) return;
+    (t.findings || []).forEach(function(f, i) {
+      // แสดงเฉพาะ finding ที่ targetDate >= today (ยังไม่ครบกำหนด)
+      if (!f.targetDate || f.targetDate < today) return;
+      if (stF && f.status2nd !== stF) return;
+      rows.push({t, f, fi: i});
+    });
+  });
+  // Populate SOP dropdown
+  const sopEl = document.getElementById('pca-filter-sop');
+  if (sopEl) {
+    const sopsUsed = [...new Set(ctTests.map(t=>t.sop).filter(Boolean))].sort();
+    const cur = sopEl.value;
+    sopEl.innerHTML = '<option value="">SOP ทั้งหมด</option>' +
+      sopsUsed.map(s=>`<option value="${s}" ${cur===s?'selected':''}>${s}</option>`).join('');
+  }
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="ti ti-circle-check" aria-hidden="true"></i><p>ไม่มี Corrective Action ที่รอดำเนินการ</p></div></td></tr>';
+    return;
+  }
+  const caStatusHtmlFn = function(s) {
+    const map = {
+      pending: '<span class="badge badge-fail">Pending</span>',
+      draft: '<span class="badge badge-na">Draft</span>',
+      pending_approval: '<span class="badge badge-inreview">Pending BU Approver</span>',
+      pending_2nd: '<span class="badge badge-inreview">Pending IBCO Coordinator</span>',
+      complete: '<span class="badge badge-pass">Completed</span>',
+    };
+    return map[s] || '<span class="badge badge-na">'+s+'</span>';
+  };
+  body.innerHTML = rows.map(function(r) {
+    const t = r.t, f = r.f, i = r.fi;
+    const step = t.steps.find(function(s){return s.id===f.stepId;});
+    const rowClick = ' onclick="openPcaAction('+t.id+','+i+')" style="cursor:pointer"';
+    return '<tr'+rowClick+'>'
+      + '<td style="font-weight:500">'+t.keyProcess+'</td>'
+      + '<td><span class="sop-pill">'+t.sop+'</span></td>'
+      + '<td style="font-size:12px;color:var(--text2)">'+t.period+'</td>'
+      + '<td style="font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+(step ? step.details.replace(/"/g,'&quot;') : '')+'">'+(step ? step.details : '')+'</td>'
+      + '<td style="font-size:12px;max-width:180px">'+(f.ca||'<span style="color:var(--red-text)">ยังไม่ระบุ</span>')+'</td>'
+      + '<td>'+caStatusHtmlFn(f.status2nd)+'</td>'
+      + '</tr>';
+  }).join('');
+  updateFindingBadge();
+}
+
+function openPcaAction(testId, findingIdx) {
+  const navElCtrl = document.querySelector('.nav-item[onclick*="showPage(\'control\'"]');
+  showPage('control', navElCtrl);
+  _ctDetailFromPca = true;
+  openCtDetail(testId);
+  // Keep "Pending Corrective Action" highlighted in sidebar while viewing this detail
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navElPca = document.querySelector('.nav-item[onclick*="showPage(\'pending_ca\'"]');
+  if (navElPca) navElPca.classList.add('active');
+  document.getElementById('page-title').textContent = 'Open Action Items Detail';
+  document.getElementById('page-sub').textContent = '';
+  document.getElementById('page-sub').style.display = 'none';
+}
+
 const PAGE_META = {
-  dashboard:  {title:'Dashboard',       sub:'ภาพรวมระบบควบคุมภายใน'},
-  risk:       {title:'Risk Assessment', sub:'ประเมินและติดตามความเสี่ยงของ Key Process'},
-  compliance: {title:'Compliance',      sub:'ตรวจสอบการปฏิบัติตาม SOP'},
-  incident:   {title:'Incidents',       sub:'บันทึกและติดตามเหตุการณ์'},
-  settings:   {title:'ตั้งค่าระบบ (Admin)', sub:'จัดการ SOP, BU, IBCO, และ Coordinator'},
+  dashboard:  {title:'Dashboard',           sub:'ภาพรวมระบบควบคุมภายใน'},
+  risk:       {title:'Risk Assessment',     sub:'ประเมินและติดตามความเสี่ยงของ Key Process'},
+  compliance: {title:'Compliance',          sub:'ตรวจสอบการปฏิบัติตาม SOP'},
+  incident:   {title:'Incidents',           sub:'บันทึกและติดตามเหตุการณ์'},
+  control:    {title:'Control Testing',     sub:'ทดสอบและติดตามผล Internal Control'},
+  pending_ca: {title:'Open Action Items', sub:'รายการ Corrective Action ที่รอดำเนินการ'},
+  settings:   {title:'Settings', sub:''},
 };
 const ADD_LABEL = {
   dashboard:'เพิ่มรายการ', risk:'เพิ่มรายการ',
-  compliance:'เพิ่มรายการตรวจ', incident:'บันทึก Incident', settings:'',
+  compliance:'เพิ่มรายการตรวจ', incident:'บันทึก Incident',
+  control:'สร้าง Control Test', pending_ca:'', settings:'',
 };
 
 function showPage(page, el) {
@@ -1397,41 +3411,199 @@ function showPage(page, el) {
   document.getElementById('sec-'+page).classList.add('active');
   if (el) el.classList.add('active');
   currentPage = page;
+  document.querySelector('.content')?.scrollTo(0,0); document.querySelector('.main')?.scrollTo(0,0);
   const m = PAGE_META[page];
   document.getElementById('page-title').textContent = m.title;
   document.getElementById('page-sub').textContent   = m.sub;
+  document.getElementById('page-sub').style.display = '';
   document.getElementById('add-btn-label').textContent = ADD_LABEL[page] || 'เพิ่มรายการ';
+  // Hide topbar add button for control page if not coordinator
+  const topbarAddBtn = document.querySelector('.topbar-actions .btn-primary:last-child');
+  if (topbarAddBtn) {
+    if (page === 'control' || page === 'settings' || page === 'pending_ca') topbarAddBtn.style.display = 'none';
+    else if (page === 'risk' && currentRole !== 'coordinator') topbarAddBtn.style.display = 'none';
+    else topbarAddBtn.style.display = 'inline-flex';
+  }
+  // Hide export button on control/pending_ca pages, and on risk page for 1st line
+  const exportBtn = document.getElementById('export-btn');
+  if (exportBtn) {
+    const hideExport = (page === 'control' && currentRole !== 'coordinator') ||
+                       (page === 'pending_ca') ||
+                       (page === 'risk' && currentRole === 'ibco');
+    exportBtn.style.display = hideExport ? 'none' : 'inline-flex';
+  }
 
   if (page==='dashboard')  renderDashboard();
-  if (page==='risk')       { refreshAllDropdowns(); renderRisks(); }
+  if (page==='risk') {
+    refreshAllDropdowns(); renderRisks();
+    document.getElementById('risk-list-view').style.display = 'block';
+    document.getElementById('risk-detail-view').style.display = 'none';
+    document.getElementById('risk-create-view').style.display = 'none';
+  }
   if (page==='compliance') { refreshAllDropdowns(); renderCompliance(); }
   if (page==='incident')   renderIncidents();
+  if (page==='control')    {
+    _ctDetailId = null; _ctDetailFromPca = false;
+    document.getElementById('ct-list-view').style.display = 'block';
+    document.getElementById('ct-detail-view').style.display = 'none';
+    document.getElementById('ct-create-view').style.display = 'none';
+    refreshCtDropdowns(); renderControlList();
+  }
+  if (page==='pending_ca') {
+    _ctDetailId = null; _ctDetailFromPca = false;
+    renderPendingCA();
+  }
   if (page==='settings')   renderSettings();
 }
 
 function openAddModal() {
   if (currentPage==='compliance') openCompModal();
   else if (currentPage==='incident') openIncModal();
+  else if (currentPage==='control') openCtSetupModal();
   else openRiskModal();
 }
+// ── Risk Create autocomplete with cascade filtering ────────────────
+function rcBuInput() {
+  // Clear dependent fields when BU is retyped
+  ['rc-name','rc-sop','rc-reviewer','rc-ibco','rc-coord'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  rcSearch('rc-bu','rc-bu-list','bu');
+}
+
+function rcGetBU() {
+  return (document.getElementById('rc-bu')?.value.trim() || '').toLowerCase();
+}
+
+function rcFilteredTemplates(strictBU) {
+  const bu = rcGetBU();
+  if (!bu) return templates;
+  if (strictBU) return templates.filter(t => (t.bu||'').toLowerCase() === bu);
+  return templates.filter(t => (t.bu||'').toLowerCase().includes(bu));
+}
+
+function rcSearch(inputId, listId, field) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  if (!input || !list) return;
+  const q = input.value.trim().toLowerCase();
+
+  const isBuField = (inputId === 'rc-bu');
+  const pool = isBuField ? templates : rcFilteredTemplates(true);
+
+  const uniq = [...new Set(pool.map(t=>t[field]||'').filter(Boolean))];
+  const filtered = q ? uniq.filter(v => v.toLowerCase().includes(q)) : uniq;
+
+  document.querySelectorAll('.autocomplete-list').forEach(l => {
+    if (l.id !== listId) l.classList.remove('open');
+  });
+
+  if (!filtered.length) { list.classList.remove('open'); return; }
+  list.innerHTML = filtered.map(v =>
+    `<div class="autocomplete-item" data-input="${inputId}" data-list="${listId}" data-value="${v.replace(/"/g,'&quot;')}">${v}</div>`
+  ).join('');
+  list.classList.add('open');
+}
+
+function rcSelect(inputId, listId, value) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  if (input) input.value = value;
+  if (list)  list.classList.remove('open');
+  // If BU selected: clear dependent fields
+  if (inputId === 'rc-bu') {
+    ['rc-name','rc-sop','rc-reviewer','rc-ibco','rc-coord'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+  }
+  // After any of BU / Key Process / SOP selected: try to auto-fill person fields
+  rcTryAutoFill();
+}
+
+function rcTryAutoFill() {
+  const bu  = (document.getElementById('rc-bu')?.value   || '').trim();
+  const kp  = (document.getElementById('rc-name')?.value || '').trim();
+  const sop = (document.getElementById('rc-sop')?.value  || '').trim();
+  if (!bu || !kp || !sop) return; // need all three to match
+  const match = templates.find(t =>
+    t.bu === bu && t.keyProcess === kp && t.sop === sop
+  );
+  if (!match) return;
+  // Auto-fill person fields (comma-separated multi-value supported)
+  const setField = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val || '';
+  };
+  setField('rc-reviewer', match.reviewer);
+  setField('rc-ibco',     match.ibco);
+  setField('rc-coord',    match.coordinator);
+}
+
 function openRiskModal() {
-  ['r-name','r-sop-input','r-sop-val','r-bu-input','r-bu-val','r-ibco-input','r-coord-input'].forEach(id=>{
+  ['rc-bu','rc-name','rc-sop','rc-reviewer','rc-ibco','rc-coord'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.value = '';
   });
-  document.getElementById('r-impact').value = '';
-  document.getElementById('r-likelihood').value = '';
-  const dl = document.getElementById('r-level-display');
-  dl.style.background = 'var(--gray-light)'; dl.style.color = 'var(--text3)';
-  dl.style.fontWeight = '400'; dl.textContent = '— เลือกโอกาสและผลกระทบก่อน';
-  // Reset multi-select
-  selectedIbcos = []; selectedCoords = [];
-  renderTagChips('ibcos',  'ibco-chips');
-  renderTagChips('coords', 'coord-chips');
-  document.getElementById('modal-risk').classList.add('open');
+  document.getElementById('rc-likelihood').value = '';
+  document.getElementById('rc-impact').value = '';
+  const dl = document.getElementById('rc-level-display');
+  if (dl) { dl.style.background='var(--gray-light)'; dl.style.color='var(--text3)'; dl.style.fontWeight='400'; dl.textContent='— เลือกโอกาสและผลกระทบก่อน'; }
+  document.querySelectorAll('#risk-create-view .autocomplete-list').forEach(l=>l.classList.remove('open'));
+  document.getElementById('risk-list-view').style.display = 'none';
+  document.getElementById('risk-detail-view').style.display = 'none';
+  document.getElementById('risk-create-view').style.display = 'block';
+}
+
+function closeRiskCreate() {
+  _riskEditId = null;
+  document.getElementById('risk-create-view').style.display = 'none';
+  document.getElementById('risk-list-view').style.display = 'block';
+  renderRisks();
+}
+
+function computeRiskCreateLevel() {
+  const imp = +document.getElementById('rc-impact')?.value;
+  const lik = +document.getElementById('rc-likelihood')?.value;
+  const el  = document.getElementById('rc-level-display');
+  if (!el) return;
+  if (!imp || !lik) { el.style.background='var(--gray-light)'; el.style.color='var(--text3)'; el.textContent='— เลือกโอกาสและผลกระทบก่อน'; return; }
+  const lv = getLevel(imp, lik);
+  const colors = {vhigh:'#FCEBEB', high:'#FFF0F0', med:'#FAEEDA', low:'#E1F5EE'};
+  const texts  = {vhigh:'#501313', high:'var(--red-text)', med:'var(--amber-text)', low:'var(--green-text)'};
+  el.style.background = colors[lv]; el.style.color = texts[lv]; el.style.fontWeight='600';
+  el.textContent = LEVEL_LABEL_TH[lv] || lv;
 }
 function openCompModal() { document.getElementById('modal-comp').classList.add('open'); }
 function openIncModal()  { document.getElementById('i-date').value = today; document.getElementById('modal-inc').classList.add('open'); }
 function closeModal(id)  { document.getElementById(id).classList.remove('open'); }
+
+function selectRole(role) {
+  currentRole = role;
+  // Update pill active states
+  ['ibco','bu_approver','coordinator'].forEach(r => {
+    const el = document.getElementById('role-pill-' + r);
+    if (el) el.classList.toggle('active', r === role);
+  });
+  const navSettings = document.getElementById('nav-settings');
+  if (navSettings) navSettings.style.display = role === 'coordinator' ? 'flex' : 'none';
+  const createBtn2 = document.getElementById('ct-create-btn');
+  if (createBtn2) createBtn2.style.display = role === 'coordinator' ? 'inline-flex' : 'none';
+  // Update export button visibility
+  const exportBtn = document.getElementById('export-btn');
+  if (exportBtn) {
+    const hideExport = (currentPage === 'control' && role !== 'coordinator') ||
+                       (currentPage === 'pending_ca') ||
+                       (currentPage === 'risk' && role === 'ibco');
+    exportBtn.style.display = hideExport ? 'none' : 'inline-flex';
+  }
+  // Re-render current page
+  if (currentPage === 'control') {
+    if (_ctDetailId !== null) openCtDetail(_ctDetailId);
+    else renderControlList();
+  }
+  if (currentPage === 'risk') renderRisks();
+}
+
+function switchRole(role) { selectRole(role); }
 
 // ── Language toggle ────────────────────────────────────────────────
 function setLang(l) {
@@ -1457,7 +3629,42 @@ function exportCSV() {
     rows = [['หัวข้อ','SOP','ผู้รับผิดชอบ','ความถี่','วันที่','ผล']];
     compliance.forEach(c => rows.push([c.item, c.sop, c.owner, c.freq, c.date, c.result]));
     filename = 'compliance.csv';
-  } else { showToast('ไม่มีข้อมูลให้ export'); return; }
+  } else if (currentPage==='control') {
+    rows = [['Key Process','SOP','Period','IBCO','BU Approver','IBCO Coordinator','สถานะ','Step','Sample','Actual Result','Reason','Corrective Action']];
+    const me = getCurrentUserName();
+    ctTests.forEach(t => {
+      if (currentRole==='ibco' && t.tester!==me) return;
+      if (currentRole==='bu_approver' && t.reviewer!==me) return;
+      t.steps.forEach((step,si) => {
+        const samples = t.samples[step.id] || [];
+        if (samples.length) {
+          samples.forEach(s => rows.push([
+            t.keyProcess||t.name, t.sop, t.period,
+            t.tester, t.reviewer, t.coordinator||'',
+            CT_STATUS[t.status]?.label||t.status,
+            `Step ${si+1}: ${step.details}`,
+            s.name, s.result, s.reason||'', s.ca||''
+          ]));
+        } else {
+          rows.push([t.keyProcess||t.name, t.sop, t.period, t.tester, t.reviewer, t.coordinator||'',
+            CT_STATUS[t.status]?.label||t.status, `Step ${si+1}: ${step.details}`, '(ยังไม่มี sample)','','','']);
+        }
+      });
+    });
+    filename = 'control_testing.csv';
+  } else if (currentPage==='settings') {
+    rows = [['BU Owner','Key Process','SOP','IBCO','BU Approver','IBCO Coordinator']];
+    templates.forEach(t => rows.push([t.bu||'', t.keyProcess||'', t.sop||'', t.ibco||'', t.reviewer||'', t.coordinator||'']));
+    filename = 'template_mapping.csv';
+  } else if (currentPage==='incident') {
+    rows = [['ชื่อ Incident','ประเภท','ความรุนแรง','วันที่','สถานะ']];
+    incidents.forEach(i => rows.push([i.name, i.type, i.severity, i.date, i.status]));
+    filename = 'incidents.csv';
+  } else {
+    showToast('ไม่รองรับ Export ในหน้านี้');
+    return;
+  }
+  if (rows.length <= 1) { showToast('ยังไม่มีข้อมูลให้ export'); return; }
   const bom = '\uFEFF';
   const csv = bom + rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
@@ -1474,14 +3681,53 @@ function showToast(msg) {
   setTimeout(()=>t.classList.remove('show'), 2500);
 }
 
-// ── Close modal on backdrop click ─────────────────────────────────
+// ── Global click handler for rc + ct autocomplete items ─────────────
+document.addEventListener('click', function(e) {
+  const item = e.target.closest('.autocomplete-item[data-input]');
+  if (item) {
+    const inputId  = item.getAttribute('data-input');
+    const listId   = item.getAttribute('data-list');
+    const hiddenId = item.getAttribute('data-hidden');
+    const value    = item.getAttribute('data-value');
+
+    // Set input value
+    const inputEl = document.getElementById(inputId);
+    if (inputEl) inputEl.value = value;
+    // Set hidden value if present
+    if (hiddenId) { const h = document.getElementById(hiddenId); if(h) h.value = value; }
+    // Close list
+    const listEl = document.getElementById(listId);
+    if (listEl) listEl.classList.remove('open');
+
+    // RC: BU cascade
+    if (inputId === 'rc-bu') {
+      ['rc-name','rc-sop','rc-reviewer','rc-ibco','rc-coord'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+    }
+    // RC: after any selection try auto-fill
+    if (inputId && inputId.startsWith('rc-')) rcTryAutoFill();
+
+    // CT: Key Process cascade
+    if (inputId === 'ct-keyprocess-input') ctCascade(value);
+
+    return;
+  }
+  // Click outside — close all autocomplete lists
+  const isAcWrap = e.target.closest('.autocomplete-wrap');
+  if (!isAcWrap) {
+    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('open'));
+  }
+});
 document.querySelectorAll('.modal-backdrop').forEach(b => {
   b.addEventListener('click', e => { if(e.target===b) b.classList.remove('open'); });
 });
 
 // ── Init ───────────────────────────────────────────────────────────
+selectRole('ibco');
 refreshAllDropdowns();
-renderDashboard();
+refreshCtDropdowns();
+try { renderDashboard(); } catch(e) { console.warn('Dashboard render error:', e); }
 updateHighBadge();
 </script>
 </body>
