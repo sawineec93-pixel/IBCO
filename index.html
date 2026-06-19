@@ -382,7 +382,7 @@ tbody tr:hover { background: var(--bg); }
       <i class="ti ti-alert-triangle" aria-hidden="true"></i><span>Risk Assessment</span>
     </div>
     <div class="nav-item" onclick="showPage('control',this)">
-      <i class="ti ti-clipboard-check" aria-hidden="true"></i><span>Control Testing</span>
+      <i class="ti ti-clipboard-check" aria-hidden="true"></i><span>Control Self-Assessment</span>
     </div>
     <div class="nav-item" onclick="showPage('pending_ca',this)">
       <i class="ti ti-alert-circle" aria-hidden="true"></i><span>Open Action Items</span>
@@ -421,57 +421,107 @@ tbody tr:hover { background: var(--bg); }
 
     <!-- DASHBOARD -->
     <div class="page-section active" id="sec-dashboard">
-      <div class="metrics-grid">
-        <div class="metric-card danger">
-          <div class="metric-label"><i class="ti ti-alert-triangle" aria-hidden="true"></i>ความเสี่ยงสูงมาก/สูง</div>
-          <div class="metric-value" id="m-high">0</div>
-          <div class="metric-sub">ต้องดำเนินการด่วน</div>
-        </div>
+
+      <!-- RA Section label -->
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px">Risk Assessment</div>
+
+      <!-- RA KPI Cards (5) -->
+      <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px">
         <div class="metric-card">
-          <div class="metric-label"><i class="ti ti-list-check" aria-hidden="true"></i>Key Process ทั้งหมด</div>
+          <div class="metric-label"><i class="ti ti-list-check" aria-hidden="true"></i>Total Key Process</div>
           <div class="metric-value" id="m-total">0</div>
-          <div class="metric-sub">ใน Risk Assessment</div>
+          <div class="metric-sub">ทั้งหมดในระบบ</div>
         </div>
-        <div class="metric-card success">
-          <div class="metric-label"><i class="ti ti-circle-check" aria-hidden="true"></i>Compliance ผ่าน</div>
-          <div class="metric-value" id="m-pass">0<span style="font-size:16px;font-weight:400">%</span></div>
-          <div class="metric-sub">จากรายการที่ตรวจแล้ว</div>
+        <div class="metric-card" style="border-top:3px solid #A32D2D">
+          <div class="metric-label"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Very High</div>
+          <div class="metric-value" id="m-vhigh" style="color:#A32D2D">0</div>
+          <div class="metric-sub">ความเสี่ยงสูงมาก</div>
         </div>
-        <div class="metric-card warning">
-          <div class="metric-label"><i class="ti ti-clock" aria-hidden="true"></i>รอดำเนินการ</div>
-          <div class="metric-value" id="m-open">0</div>
-          <div class="metric-sub">ความเสี่ยงที่ยังเปิดอยู่</div>
+        <div class="metric-card" style="border-top:3px solid #854F0B">
+          <div class="metric-label"><i class="ti ti-alert-triangle" aria-hidden="true"></i>High</div>
+          <div class="metric-value" id="m-high" style="color:#854F0B">0</div>
+          <div class="metric-sub">ความเสี่ยงสูง</div>
+        </div>
+        <div class="metric-card" style="border-top:3px solid #BA7517">
+          <div class="metric-label"><i class="ti ti-minus" aria-hidden="true"></i>Medium</div>
+          <div class="metric-value" id="m-med" style="color:#BA7517">0</div>
+          <div class="metric-sub">ความเสี่ยงปานกลาง</div>
+        </div>
+        <div class="metric-card" style="border-top:3px solid #3B6D11">
+          <div class="metric-label"><i class="ti ti-circle-check" aria-hidden="true"></i>Low</div>
+          <div class="metric-value" id="m-low" style="color:#3B6D11">0</div>
+          <div class="metric-sub">ความเสี่ยงต่ำ</div>
         </div>
       </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Risk Heatmap</span>
-            <span style="font-size:11px;color:var(--text3)">ผลกระทบ × โอกาสเกิด</span>
-          </div>
-          <div class="card-body"><div id="risk-matrix"></div></div>
-        </div>
+
+      <!-- RA Visuals row -->
+      <div class="grid-2" style="margin-bottom:20px">
         <div class="card">
           <div class="card-head"><span class="card-title">การกระจายระดับความเสี่ยง</span></div>
           <div class="card-body">
             <div class="chart-container" style="height:200px"><canvas id="riskDonut"></canvas></div>
           </div>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Key Process ที่มีความเสี่ยงสูง</span>
-          <button class="btn" style="padding:4px 10px;font-size:12px" onclick="showPage('risk',document.querySelectorAll('.nav-item')[1])">ดูทั้งหมด</button>
+        <div class="card" style="overflow:hidden;padding:0">
+          <div class="card-head"><span class="card-title">Risk Assessment by Process Owner</span></div>
+          <div class="table-wrap scrollable-table" style="max-height:240px">
+            <table>
+              <thead><tr>
+                <th>Process Owner</th>
+                <th style="text-align:right">Total</th>
+                <th style="text-align:right;color:#A32D2D">VH</th>
+                <th style="text-align:right;color:#854F0B">H</th>
+                <th style="text-align:right;color:#BA7517">M</th>
+                <th style="text-align:right;color:#3B6D11">L</th>
+              </tr></thead>
+              <tbody id="dash-ra-po-body"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
+      </div>
+
+      <!-- Divider -->
+      <div style="border-top:1px solid var(--border);margin:4px 0 20px"></div>
+
+      <!-- CT Section label -->
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px">Control Testing (CSA)</div>
+
+      <!-- CT KPI Cards (3) -->
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px">
+        <div class="metric-card">
+          <div class="metric-label"><i class="ti ti-clipboard-check" aria-hidden="true"></i>CT ทั้งหมด</div>
+          <div class="metric-value" id="m-ct-total">0</div>
+          <div class="metric-sub">Control Test ในระบบ</div>
+        </div>
+        <div class="metric-card success">
+          <div class="metric-label"><i class="ti ti-circle-check" aria-hidden="true"></i>Completed</div>
+          <div class="metric-value" id="m-ct-completed">0</div>
+          <div class="metric-sub">เสร็จสิ้นแล้ว</div>
+        </div>
+        <div class="metric-card danger">
+          <div class="metric-label"><i class="ti ti-alert-circle" aria-hidden="true"></i>Open Findings</div>
+          <div class="metric-value" id="m-ct-findings">0</div>
+          <div class="metric-sub">รอดำเนินการแก้ไข</div>
+        </div>
+      </div>
+
+      <!-- CT by Process Owner table -->
+      <div class="card" style="overflow:hidden;padding:0">
+        <div class="card-head"><span class="card-title">Control Testing by Process Owner</span></div>
+        <div class="table-wrap scrollable-table" style="max-height:280px">
           <table>
             <thead><tr>
-              <th>Key Process</th><th>SOP</th><th>ระดับความเสี่ยง</th><th>BU Owner</th><th>IBCO</th>
+              <th>Process Owner</th>
+              <th style="text-align:right">CT ทั้งหมด</th>
+              <th style="text-align:right">Completed</th>
+              <th style="text-align:right">In Progress</th>
+              <th style="text-align:right">Open Findings</th>
             </tr></thead>
-            <tbody id="dash-risk-body"></tbody>
+            <tbody id="dash-ct-po-body"></tbody>
           </table>
         </div>
       </div>
+
     </div>
 
     <!-- RISK ASSESSMENT -->
@@ -670,58 +720,6 @@ tbody tr:hover { background: var(--bg); }
 
     </div>
 
-    <!-- COMPLIANCE -->
-    <div class="page-section" id="sec-compliance">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-        <div class="filter-bar">
-          <select id="filter-sop" onchange="renderCompliance()">
-            <option value="">SOP ทั้งหมด</option>
-          </select>
-          <select id="filter-result" onchange="renderCompliance()">
-            <option value="">ผลทั้งหมด</option>
-            <option value="pass">ผ่าน</option>
-            <option value="fail">ไม่ผ่าน</option>
-            <option value="na">N/A</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" onclick="openCompModal()">
-          <i class="ti ti-plus" aria-hidden="true"></i>เพิ่มรายการตรวจ
-        </button>
-      </div>
-      <div class="card">
-        <div class="table-wrap scrollable-table">
-          <table>
-            <thead><tr>
-              <th style="width:36px"></th>
-              <th>หัวข้อควบคุม</th><th>SOP อ้างอิง</th><th>ผู้รับผิดชอบ</th>
-              <th>ความถี่</th><th>ตรวจล่าสุด</th><th>ผล</th><th></th>
-            </tr></thead>
-            <tbody id="comp-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- INCIDENTS -->
-    <div class="page-section" id="sec-incident">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <span style="font-size:13px;color:var(--text2)">บันทึกเหตุการณ์ที่เกิดขึ้น</span>
-        <button class="btn btn-primary" onclick="openIncModal()">
-          <i class="ti ti-plus" aria-hidden="true"></i>บันทึก Incident
-        </button>
-      </div>
-      <div class="card">
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th>เหตุการณ์</th><th>ประเภท</th><th>ระดับความรุนแรง</th><th>วันที่</th><th>สถานะ</th><th></th>
-            </tr></thead>
-            <tbody id="inc-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
     <!-- CONTROL TESTING -->
     <div class="page-section" id="sec-control">
 
@@ -796,15 +794,7 @@ tbody tr:hover { background: var(--bg); }
           <div class="card-head" style="background:var(--red-light)">
             <span class="card-title"><i class="ti ti-alert-circle" style="color:var(--red);margin-right:6px" aria-hidden="true"></i>Findings & Corrective Actions</span>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr>
-                <th>Step</th><th>Sample</th><th>Corrective Action</th>
-                <th>Corrective Action Status</th>
-              </tr></thead>
-              <tbody id="ct-findings-body"></tbody>
-            </table>
-          </div>
+          <div id="ct-findings-body" style="padding:0 18px 4px"></div>
         </div>
 
         <!-- Submit button at bottom (1st line only) -->
@@ -918,8 +908,8 @@ tbody tr:hover { background: var(--bg); }
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>Key Process</th><th>SOP</th><th>Period</th>
-              <th>Step Test</th><th>Corrective Action</th><th>Corrective Action Status</th>
+              <th>Process Owner</th><th>Key Process</th><th>SOP</th><th>Period</th>
+              <th>Step Test</th><th>Corrective Action Status</th>
             </tr></thead>
             <tbody id="pca-body"></tbody>
           </table>
@@ -933,98 +923,6 @@ tbody tr:hover { background: var(--bg); }
 </div>
 </div>
 
-</div>
-
-<!-- MODAL: ADD COMPLIANCE -->
-<div class="modal-backdrop" id="modal-comp">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">เพิ่มรายการตรวจสอบ</span>
-      <button class="modal-close" onclick="closeModal('modal-comp')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>
-    <div class="form-field">
-      <label>หัวข้อควบคุม *</label>
-      <input type="text" id="c-item" placeholder="เช่น การสำรองข้อมูลประจำวัน">
-    </div>
-    <div class="form-grid">
-      <div class="form-field">
-        <label>SOP อ้างอิง</label>
-        <select id="c-sop"></select>
-      </div>
-      <div class="form-field">
-        <label>ผู้รับผิดชอบ</label>
-        <input type="text" id="c-owner" placeholder="แผนก / ชื่อ">
-      </div>
-      <div class="form-field">
-        <label>ความถี่</label>
-        <select id="c-freq">
-          <option>รายวัน</option><option>รายสัปดาห์</option>
-          <option selected>รายเดือน</option><option>รายไตรมาส</option><option>รายปี</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>ผลการตรวจ</label>
-        <select id="c-result">
-          <option value="pass">ผ่าน</option>
-          <option value="fail">ไม่ผ่าน</option>
-          <option value="na">N/A</option>
-        </select>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" onclick="closeModal('modal-comp')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="saveComp()">บันทึก</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: ADD INCIDENT -->
-<div class="modal-backdrop" id="modal-inc">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">บันทึก Incident</span>
-      <button class="modal-close" onclick="closeModal('modal-inc')"><i class="ti ti-x" aria-hidden="true"></i></button>
-    </div>
-    <div class="form-field">
-      <label>รายละเอียดเหตุการณ์ *</label>
-      <input type="text" id="i-name" placeholder="อธิบายเหตุการณ์ที่เกิดขึ้น">
-    </div>
-    <div class="form-grid">
-      <div class="form-field">
-        <label>ประเภท</label>
-        <select id="i-type">
-          <option>IT / Cybersecurity</option><option>Data Privacy</option>
-          <option>Operations</option><option>HR / People</option>
-          <option>Finance</option><option>Physical Security</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>ระดับความรุนแรง</label>
-        <select id="i-severity">
-          <option value="vhigh">สูงมาก</option>
-          <option value="high">สูง</option>
-          <option value="med" selected>ปานกลาง</option>
-          <option value="low">ต่ำ</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label>วันที่เกิดเหตุ</label>
-        <input type="date" id="i-date">
-      </div>
-      <div class="form-field">
-        <label>สถานะ</label>
-        <select id="i-status">
-          <option value="open">กำลังสอบสวน</option>
-          <option value="inreview">อยู่ระหว่างแก้ไข</option>
-          <option value="closed">ปิดแล้ว</option>
-        </select>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" onclick="closeModal('modal-inc')">ยกเลิก</button>
-      <button class="btn btn-primary" onclick="saveInc()">บันทึก</button>
-    </div>
-  </div>
 </div>
 
 <!-- CT setup modal replaced by ct-create-view page -->
@@ -1059,8 +957,6 @@ tbody tr:hover { background: var(--bg); }
       <div id="car-file-list" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px"></div>
     </div>
     <div class="modal-footer">
-      <button class="btn" onclick="closeModal('modal-ca-revision')">ยกเลิก</button>
-      <button class="btn" onclick="saveCaRevisionForm(true)"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Draft</button>
       <button class="btn btn-primary" onclick="saveCaRevisionForm(false)">บันทึก</button>
     </div>
   </div>
@@ -1096,10 +992,24 @@ tbody tr:hover { background: var(--bg); }
       <span class="modal-title"><i class="ti ti-alert-triangle" style="color:var(--amber);margin-right:6px" aria-hidden="true"></i>ยืนยันการ Import</span>
       <button class="modal-close" onclick="closeModal('modal-import-confirm')"><i class="ti ti-x" aria-hidden="true"></i></button>
     </div>
-    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.7">
-      การ Import จะ<strong style="color:var(--red-text)">แทนที่ข้อมูลทั้งหมด</strong>ใน Master Data (BU, IBCO, SOP, Template) และ Risk Assessment<br>
-      Control Test ที่ทำไปแล้วจะ<strong>ไม่หาย</strong><br><br>
-      ต้องการดำเนินการต่อหรือไม่?
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">
+      เลือกโหมดการ Import:
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+      <label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface)" id="import-mode-merge-label">
+        <input type="radio" name="import-mode" value="merge" checked onchange="updateImportModeUI()" style="margin-top:3px;flex-shrink:0">
+        <div>
+          <div style="font-weight:500;font-size:13px;margin-bottom:2px">Merge <span style="font-size:11px;color:var(--green);background:var(--green-light);padding:1px 7px;border-radius:10px;font-weight:500">แนะนำ</span></div>
+          <div style="font-size:12px;color:var(--text2)">Key Process + SOP ที่มีอยู่แล้ว → คง Risk Assessment ไว้ แค่ update ข้อมูลพื้นฐาน<br>Key Process ใหม่ → เพิ่มเข้าระบบ</div>
+        </div>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;background:var(--surface)" id="import-mode-replace-label">
+        <input type="radio" name="import-mode" value="replace" onchange="updateImportModeUI()" style="margin-top:3px;flex-shrink:0">
+        <div>
+          <div style="font-weight:500;font-size:13px;color:var(--red-text);margin-bottom:2px">Replace ทั้งหมด</div>
+          <div style="font-size:12px;color:var(--text2)">ล้าง Risk Assessment ทั้งหมดแล้ว import ใหม่ Control Test ที่ทำไปแล้วจะ<strong>ไม่หาย</strong></div>
+        </div>
+      </label>
     </div>
     <div id="import-preview" style="background:var(--gray-light);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--text2);margin-bottom:16px"></div>
     <div class="modal-footer">
@@ -1146,11 +1056,6 @@ let nextTemplateId = 1;
 let risks = [];
 let nextRiskId = 1;
 
-let compliance = [];
-let nextCompId = 1;
-
-let incidents = [];
-let nextIncId = 1;
 
 let currentRole = 'coordinator'; // 'coordinator' = 2nd line, 'ibco' = 1st line, 'bu_approver'
 let lang = 'th';
@@ -1714,87 +1619,7 @@ function personChip(nameOrArr, list) {
   }).join('');
 }
 
-// ── Compliance ─────────────────────────────────────────────────────
-function renderCompliance() {
-  const sopF = document.getElementById('filter-sop')?.value || '';
-  const resF = document.getElementById('filter-result')?.value || '';
-  let rows = compliance.filter(c => {
-    if (sopF && c.sop !== sopF) return false;
-    if (resF && c.result !== resF) return false;
-    return true;
-  });
-  const body = document.getElementById('comp-body');
-  if (!rows.length) {
-    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="ti ti-mood-empty" aria-hidden="true"></i><p>ไม่พบรายการ</p></div></td></tr>`;
-    return;
-  }
-  body.innerHTML = rows.map(c => `<tr>
-    <td><i class="ti ti-${c.result==='pass'?'circle-check':c.result==='fail'?'circle-x':'minus'}"
-      style="color:${c.result==='pass'?'var(--green)':c.result==='fail'?'var(--red)':'var(--text3)'};font-size:16px" aria-hidden="true"></i></td>
-    <td style="font-weight:500">${c.item}</td>
-    <td><span class="sop-pill">${c.sop}</span></td>
-    <td>${ownerChip(c.owner)}</td>
-    <td style="font-size:12px;color:var(--text2)">${c.freq}</td>
-    <td style="font-size:12px;color:var(--text2)">${c.date}</td>
-    <td><span class="badge badge-${c.result}">${c.result==='pass'?'ผ่าน':c.result==='fail'?'ไม่ผ่าน':'N/A'}</span></td>
-    <td><button class="action-dots" onclick="deleteComp(${c.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
-  </tr>`).join('');
-}
 
-function saveComp() {
-  const item = document.getElementById('c-item').value.trim();
-  if (!item) { document.getElementById('c-item').focus(); return; }
-  compliance.push({
-    id: nextCompId++, item,
-    sop: document.getElementById('c-sop').value,
-    owner: document.getElementById('c-owner').value || '—',
-    freq: document.getElementById('c-freq').value,
-    date: today,
-    result: document.getElementById('c-result').value
-  });
-  closeModal('modal-comp'); renderCompliance(); updateDashMetrics();
-  showToast('บันทึกรายการตรวจแล้ว');
-}
-function deleteComp(id) {
-  compliance = compliance.filter(c => c.id !== id);
-  renderCompliance(); updateDashMetrics(); showToast('ลบแล้ว');
-}
-
-// ── Incidents ──────────────────────────────────────────────────────
-function renderIncidents() {
-  const body = document.getElementById('inc-body');
-  if (!incidents.length) {
-    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="ti ti-shield-check" aria-hidden="true"></i><p>ยังไม่มี Incident ที่บันทึก</p></div></td></tr>`;
-    return;
-  }
-  const stLbl = {open:'กำลังสอบสวน', inreview:'อยู่ระหว่างแก้ไข', closed:'ปิดแล้ว'};
-  const stCls = {open:'badge-open', inreview:'badge-inreview', closed:'badge-closed'};
-  body.innerHTML = incidents.map(i => `<tr>
-    <td style="font-weight:500">${i.name}</td>
-    <td style="font-size:12px;color:var(--text2)">${i.type}</td>
-    <td>${levelBadge(i.severity)}</td>
-    <td style="font-size:12px;color:var(--text2)">${i.date}</td>
-    <td><span class="badge ${stCls[i.status]}">${stLbl[i.status]}</span></td>
-    <td><button class="action-dots" onclick="deleteInc(${i.id})" title="ลบ"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
-  </tr>`).join('');
-}
-
-function saveInc() {
-  const name = document.getElementById('i-name').value.trim();
-  if (!name) { document.getElementById('i-name').focus(); return; }
-  incidents.push({
-    id: nextIncId++, name,
-    type: document.getElementById('i-type').value,
-    severity: document.getElementById('i-severity').value,
-    date: document.getElementById('i-date').value || today,
-    status: document.getElementById('i-status').value
-  });
-  closeModal('modal-inc'); renderIncidents(); showToast('บันทึก Incident แล้ว');
-}
-function deleteInc(id) {
-  incidents = incidents.filter(i => i.id !== id);
-  renderIncidents(); showToast('ลบแล้ว');
-}
 
 // ── Settings ───────────────────────────────────────────────────────
 function switchSettingsTab(tab) {
@@ -1949,7 +1774,7 @@ function refreshAllDropdowns() {
     ...buOwners.map(b => b.name)
   ])];
 
-  ['filter-sop-risk','filter-sop','c-sop'].forEach(id => {
+  ['filter-sop-risk'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const cur = el.value;
@@ -1991,16 +1816,17 @@ function refreshCtDropdowns() {
 
 // ── Dashboard ──────────────────────────────────────────────────────
 function updateDashMetrics() {
-  const highCount = risks.filter(r => ['high','vhigh'].includes(getLevel(r.impact, r.likelihood))).length;
-  const openCount = risks.filter(r => getLevel(r.impact, r.likelihood) !== 'low').length;
-  const passArr   = compliance.filter(c => c.result !== 'na');
-  const passPct   = passArr.length ? Math.round(compliance.filter(c=>c.result==='pass').length / passArr.length * 100) : 0;
-  document.getElementById('m-high').textContent = highCount;
-  document.getElementById('m-total').textContent = risks.length;
-  document.getElementById('m-pass').innerHTML = passPct + '<span style="font-size:16px;font-weight:400">%</span>';
-  document.getElementById('m-open').textContent = openCount;
+  const counts = {vhigh:0, high:0, med:0, low:0};
+  risks.forEach(r => { const lv = getLevel(r.impact, r.likelihood); if(lv) counts[lv]++; });
+  const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  set('m-total', risks.length);
+  set('m-vhigh', counts.vhigh);
+  set('m-high',  counts.high);
+  set('m-med',   counts.med);
+  set('m-low',   counts.low);
   updateHighBadge();
 }
+
 function updateHighBadge() {
   const n = risks.filter(r =>
     ['high','vhigh'].includes(getLevel(r.impact, r.likelihood)) &&
@@ -2012,102 +1838,98 @@ function updateHighBadge() {
 
 function renderDashboard() {
   updateDashMetrics();
-  renderDashRisks();
-  renderMatrix();
+  renderDashRaByPo();
+  renderDashCtKpi();
+  renderDashCtByPo();
   renderDonut();
 }
 
-function renderDashRisks() {
-  const top = [...risks]
-    .sort((a,b) => {
-      const order = {vhigh:4, high:3, med:2, low:1};
-      return (order[getLevel(b.impact,b.likelihood)]||0) - (order[getLevel(a.impact,a.likelihood)]||0);
-    })
-    .filter(r => ['high','vhigh'].includes(getLevel(r.impact,r.likelihood)))
-    .slice(0,6);
-  const body = document.getElementById('dash-risk-body');
-  if (!top.length) {
-    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">ไม่มีความเสี่ยงระดับสูง</td></tr>`;
+function renderDashRaByPo() {
+  const body = document.getElementById('dash-ra-po-body');
+  if (!body) return;
+  const poMap = {};
+  risks.forEach(r => {
+    const po = r.processOwner || r.bu || '(ไม่ระบุ)';
+    if (!poMap[po]) poMap[po] = {vhigh:0, high:0, med:0, low:0, total:0};
+    const lv = getLevel(r.impact, r.likelihood);
+    poMap[po].total++;
+    if (lv) poMap[po][lv]++;
+  });
+  const sorted = Object.entries(poMap).sort((a,b) => {
+    const score = x => (x.vhigh*4 + x.high*3 + x.med*2 + x.low);
+    return score(b[1]) - score(a[1]);
+  });
+  if (!sorted.length) {
+    body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">ยังไม่มีข้อมูล</td></tr>`;
     return;
   }
-  body.innerHTML = top.map(r => `<tr>
-    <td style="font-weight:500;font-size:13px">${r.name}</td>
-    <td><span class="sop-pill">${r.sop}</span></td>
-    <td>${levelBadge(getLevel(r.impact,r.likelihood))}</td>
-    <td>${ownerChip(r.bu)}</td>
-    <td>${personChip(r.ibco, ibcos)}</td>
+  const num = (v) => v ? `<span style="font-weight:500">${v}</span>` : `<span style="color:var(--text3)">—</span>`;
+  body.innerHTML = sorted.map(([po, c]) => `<tr>
+    <td style="font-weight:500;font-size:13px">${po}</td>
+    <td style="text-align:right;font-size:13px">${c.total}</td>
+    <td style="text-align:right">${c.vhigh ? `<span style="background:#FCEBEB;color:#791F1F;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:500">${c.vhigh}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+    <td style="text-align:right">${c.high  ? `<span style="background:#FAEEDA;color:#633806;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:500">${c.high}</span>`  : '<span style="color:var(--text3)">—</span>'}</td>
+    <td style="text-align:right">${c.med   ? `<span style="font-size:13px">${c.med}</span>`   : '<span style="color:var(--text3)">—</span>'}</td>
+    <td style="text-align:right">${c.low   ? `<span style="font-size:13px">${c.low}</span>`   : '<span style="color:var(--text3)">—</span>'}</td>
   </tr>`).join('');
 }
 
-function renderMatrix() {
-  const wrap = document.getElementById('risk-matrix');
-  const levelLabels = ['ต่ำ(1)','ปานกลาง(2)','สูง(3)','สูงมาก(4)'];
-  const counts = {};
-  risks.forEach(r => { const k = `${r.impact},${r.likelihood}`; counts[k] = (counts[k]||0)+1; });
+function renderDashCtKpi() {
+  const total     = ctTests.length;
+  const completed = ctTests.filter(t => t.status === 'completed').length;
+  const openF     = ctTests.reduce((sum, t) => sum + (t.findings||[]).filter(f => f.status2nd !== 'complete').length, 0);
+  const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  set('m-ct-total',     total);
+  set('m-ct-completed', completed);
+  set('m-ct-findings',  openF);
+}
 
-  let html = `<div style="display:flex;gap:8px;align-items:flex-end">
-  <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:24px">
-    <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);height:100%;display:flex;align-items:center;margin-bottom:4px">ผลกระทบ</div>
-  </div>
-  <div style="flex:1">
-    <div style="display:grid;grid-template-columns:50px repeat(4,1fr);gap:3px;margin-bottom:3px">`;
-
-  for (let i = 4; i >= 1; i--) {
-    html += `<div style="display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:10px;font-weight:500;color:var(--text2)">${levelLabels[i-1]}</div>`;
-    for (let j = 1; j <= 4; j++) {
-      const lv  = getLevel(i,j);
-      const cnt = counts[`${i},${j}`] || 0;
-      const cls = {vhigh:'mx-vhigh', high:'mx-high', med:'mx-med', low:'mx-low'}[lv];
-      html += `<div class="matrix-cell ${cls}" title="ผลกระทบ ${levelLabels[i-1]} × โอกาส ${levelLabels[j-1]} = ${LEVEL_LABEL_TH[lv]}">
-        ${cnt > 0 ? `<span style="font-size:14px;font-weight:700">${cnt}</span>` : ''}
-      </div>`;
-    }
+function renderDashCtByPo() {
+  const body = document.getElementById('dash-ct-po-body');
+  if (!body) return;
+  const poMap = {};
+  ctTests.forEach(t => {
+    const po = t.bu || '(ไม่ระบุ)';
+    if (!poMap[po]) poMap[po] = {total:0, completed:0, inprogress:0, findings:0};
+    poMap[po].total++;
+    if (t.status === 'completed') poMap[po].completed++;
+    if (['in_progress','pending_approval','pending_review'].includes(t.status)) poMap[po].inprogress++;
+    poMap[po].findings += (t.findings||[]).filter(f => f.status2nd !== 'complete').length;
+  });
+  const sorted = Object.entries(poMap).sort((a,b) => b[1].total - a[1].total);
+  if (!sorted.length) {
+    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">ยังไม่มีข้อมูล</td></tr>`;
+    return;
   }
-  html += `</div>
-    <div style="display:grid;grid-template-columns:50px repeat(4,1fr);gap:3px">
-      <div></div>
-      ${levelLabels.map(l=>`<div style="text-align:center;font-size:10px;color:var(--text3);padding-top:4px">${l}</div>`).join('')}
-    </div>
-    <div style="text-align:center;font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);margin-top:4px;padding-left:50px">โอกาสเกิด</div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;padding-left:50px">
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#C0DD97"></div>ต่ำ</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#FAC775"></div>ปานกลาง</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#F09595"></div>สูง</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px"><div style="width:10px;height:10px;border-radius:2px;background:#E24B4A"></div>สูงมาก</div>
-    </div>
-  </div></div>`;
-  wrap.innerHTML = html;
+  body.innerHTML = sorted.map(([po, c]) => `<tr>
+    <td style="font-weight:500;font-size:13px">${po}</td>
+    <td style="text-align:right;font-size:13px">${c.total}</td>
+    <td style="text-align:right;font-size:13px">${c.completed ? `<span style="color:var(--green);font-weight:500">${c.completed}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+    <td style="text-align:right;font-size:13px">${c.inprogress || '<span style="color:var(--text3)">—</span>'}</td>
+    <td style="text-align:right;font-size:13px">${c.findings ? `<span style="color:var(--red);font-weight:500">${c.findings}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+  </tr>`).join('');
 }
 
 function renderDonut() {
-  if (typeof Chart === 'undefined') {
-    const canvas = document.getElementById('riskDonut');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#9E9A93';
-      ctx.font = '13px IBM Plex Sans Thai, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Chart.js ไม่สามารถโหลดได้', canvas.width/2, canvas.height/2);
-    }
-    return;
-  }
+  if (typeof Chart === 'undefined') return;
   const counts = {vhigh:0, high:0, med:0, low:0};
   risks.forEach(r => { const lv = getLevel(r.impact,r.likelihood); if(lv) counts[lv]++; });
-  const ctx = document.getElementById('riskDonut').getContext('2d');
+  const canvas = document.getElementById('riskDonut');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
   if (donutChart) donutChart.destroy();
   donutChart = new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: ['สูงมาก','สูง','ปานกลาง','ต่ำ'],
+      labels: ['Very High','High','Medium','Low'],
       datasets: [{
         data: [counts.vhigh, counts.high, counts.med, counts.low],
-        backgroundColor: ['#E24B4A','#F09595','#FAC775','#C0DD97'],
+        backgroundColor: ['#A32D2D','#E24B4A','#EF9F27','#639922'],
         borderWidth: 0, hoverOffset: 6
       }]
     },
     options: {
-      cutout: '65%',
+      cutout: '62%',
       plugins: {
         legend: { position:'bottom', labels:{ boxWidth:10, padding:14,
           font:{size:12, family:"'IBM Plex Sans Thai','IBM Plex Sans',sans-serif"}
@@ -2302,6 +2124,9 @@ function openCtDetail(id) {
   renderCtFindings(t);
   renderCtSubmitBar(t);
   updateFindingBadge();
+  // Hide/show the info cards (Test Steps card) when from PCA
+  const stepsInfoCard = document.querySelector('#ct-detail-view .grid-2');
+  if (stepsInfoCard) stepsInfoCard.style.display = _ctDetailFromPca ? 'none' : '';
 }
 
 function closeCtDetail() {
@@ -2575,6 +2400,11 @@ function cancelStepCoordReview(testId, stepId) {
 }
 
 function renderCtStepTables(t) {
+  // Hide step cards when viewing from Open Action Items
+  if (_ctDetailFromPca) {
+    document.getElementById('ct-d-step-tables').innerHTML = '';
+    return;
+  }
   const canAdd = ['in_progress', 'draft'].includes(t.status) && currentRole === 'ibco';
   const canCoordReview = t.status === 'pending_review' && currentRole === 'coordinator';
 
@@ -2702,28 +2532,60 @@ function renderCtFindings(t) {
   const pendingFindings = t.findings.filter(f => ['pending','draft','pending_approval','pending_2nd'].includes(f.status2nd));
   if (!_ctDetailFromPca || !pendingFindings.length) { card.style.display = 'none'; return; }
   card.style.display = 'block';
-  document.getElementById('ct-findings-body').innerHTML = pendingFindings.map((f,i) => {
-    const origIdx = t.findings.indexOf(f);
-    const stepIdx = t.steps.findIndex(s=>s.id===f.stepId);
-    const caStatusHtml = f.status2nd==='complete'
-      ? '<span class="badge badge-pass">Completed</span>'
-      : f.status2nd==='pending_approval'
-      ? '<span class="badge badge-inreview">Pending BU Approver</span>'
-      : f.status2nd==='pending_2nd'
-      ? '<span class="badge badge-inreview">Pending IBCO Coordinator</span>'
-      : f.status2nd==='draft'
-      ? '<span class="badge badge-na">Save Draft</span>'
-      : '<span class="badge badge-fail">Pending</span>';
-    const lastRev = f.revisions && f.revisions.length ? f.revisions[f.revisions.length-1] : null;
-    const editIcon = (f.status2nd==='pending' || f.status2nd==='draft') && currentRole==='ibco'
-      ? '<button class="action-dots" style="margin-left:6px" onclick="openCaRevision('+t.id+','+origIdx+')" title="แก้ไข CA"><i class="ti ti-pencil" aria-hidden="true"></i></button>'
-      : '';
-    return '<tr>'
-      + '<td style="font-size:12px;color:var(--text2)">Step '+(stepIdx+1)+'</td>'
-      + '<td style="font-size:13px;max-width:180px">'+f.sampleName+'</td>'
-      + '<td style="font-size:13px;max-width:180px">'+(f.ca || '<span style="color:var(--red-text);font-size:12px">ยังไม่ระบุ</span>')+(lastRev ? '<div style="font-size:11px;color:var(--text3);margin-top:2px">แก้ไขล่าสุด: '+lastRev.date+'</div>' : '')+'</td>'
-      + '<td style="white-space:nowrap">'+caStatusHtml+editIcon+'</td>'
-      + '</tr>';
+  // Group findings by stepId
+  const stepGroups = {};
+  const stepOrder = [];
+  pendingFindings.forEach(function(f) {
+    if (!stepGroups[f.stepId]) { stepGroups[f.stepId] = []; stepOrder.push(f.stepId); }
+    stepGroups[f.stepId].push(f);
+  });
+
+  document.getElementById('ct-findings-body').innerHTML = stepOrder.map(function(stepId) {
+    const step = t.steps.find(function(s){ return s.id === stepId; });
+    const stepIdx = t.steps.indexOf(step);
+    const findings = stepGroups[stepId];
+    const caRows = findings.map(function(f) {
+      const origIdx = t.findings.indexOf(f);
+      const caStatusHtml = f.status2nd==='complete'
+        ? '<span class="badge badge-pass">Completed</span>'
+        : f.status2nd==='pending_approval'
+        ? '<span class="badge badge-inreview">Pending BU Approver</span>'
+        : f.status2nd==='pending_2nd'
+        ? '<span class="badge badge-inreview">Pending IBCO Coordinator</span>'
+        : f.status2nd==='draft'
+        ? '<span class="badge badge-na">Save Draft</span>'
+        : '<span class="badge badge-fail">Pending</span>';
+      const lastRev = f.revisions && f.revisions.length ? f.revisions[f.revisions.length-1] : null;
+      const editIcon = (f.status2nd==='pending' || f.status2nd==='draft') && currentRole==='ibco'
+        ? '<button class="action-dots" style="margin-left:6px" onclick="openCaRevision('+t.id+','+origIdx+')" title="แก้ไข CA"><i class="ti ti-pencil" aria-hidden="true"></i></button>'
+        : '';
+      const attachHtml = (lastRev && lastRev.files && lastRev.files.length)
+        ? lastRev.files.map(function(fn){return '<span style="font-size:11px;background:var(--gray-light);padding:2px 7px;border-radius:4px;color:var(--text2);display:inline-block;margin:1px 2px">'+fn+'</span>';}).join('')
+        : '<span style="color:var(--text3);font-size:12px">—</span>';
+      return '<tr>'
+        + '<td style="font-size:13px;max-width:200px">'+(f.ca || '<span style="color:var(--red-text);font-size:12px">ยังไม่ระบุ</span>')+(lastRev && lastRev.date ? '<div style="font-size:11px;color:var(--text3);margin-top:2px">แก้ไขล่าสุด: '+lastRev.date+'</div>' : '')+'</td>'
+        + '<td style="max-width:160px">'+attachHtml+'</td>'
+        + '<td style="white-space:nowrap">'+caStatusHtml+editIcon+'</td>'
+        + '</tr>';
+    }).join('');
+    return '<div style="padding:14px 0;border-bottom:1px solid var(--border)">'
+      + '<div style="display:grid;grid-template-columns:120px 1fr;gap:4px 12px;margin-bottom:10px">'
+      + '<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;padding-top:2px">Key Process</div>'
+      + '<div style="font-size:13px;font-weight:500">'+t.keyProcess+'</div>'
+      + '<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;padding-top:2px">Test Step</div>'
+      + '<div style="font-size:13px;color:var(--text2)">Step '+(stepIdx+1)+(step ? ': '+step.details : '')+'</div>'
+      + (step && step.expected ? '<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;padding-top:2px">Expected Result</div>'
+        + '<div style="font-size:13px;color:var(--text2)">'+step.expected+'</div>' : '')
+      + '</div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:13px">'
+      + '<thead><tr>'
+      + '<th style="text-align:left;padding:7px 10px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);background:var(--gray-light);border-bottom:1px solid var(--border)">Corrective Action</th>'
+      + '<th style="text-align:left;padding:7px 10px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);background:var(--gray-light);border-bottom:1px solid var(--border)">Attachment</th>'
+      + '<th style="text-align:left;padding:7px 10px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);background:var(--gray-light);border-bottom:1px solid var(--border)">Status</th>'
+      + '</tr></thead>'
+      + '<tbody>'+caRows+'</tbody>'
+      + '</table>'
+      + '</div>';
   }).join('');
 
   // Action bar
@@ -2760,10 +2622,16 @@ function renderCtFindings(t) {
       <div style="font-size:11px;font-weight:600;color:var(--amber-text);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Comment (BU Approver)</div>
       <div style="color:var(--amber-text)">${t.buCommentCa}</div>
     </div>` : '';
-    barHtml = `<div>${buCaCommentHtml}<div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="openReturnModal('Return Corrective Action','Return CA กลับให้ IBCO แก้ไข',function(reason){bulkRejectCa(${t.id},reason)})"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
-      <button class="btn btn-primary" onclick="bulkCompleteCa(${t.id})"><i class="ti ti-circle-check" aria-hidden="true"></i>Complete</button>
-    </div></div>`;
+    barHtml = `<div>${buCaCommentHtml}
+      <div class="form-field" style="margin-bottom:10px">
+        <label style="font-size:12px;font-weight:500;color:var(--text2)">Comment (IBCO Coordinator) <span style="font-size:11px;color:var(--text3);font-weight:400">— ทุก role จะเห็น</span></label>
+        <textarea id="pca-coord-comment-${t.id}" placeholder="ระบุความเห็น..." style="padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;width:100%;min-height:60px;resize:vertical">${t.coordCommentCa||''}</textarea>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" style="color:var(--red-text);border-color:var(--red-light)" onclick="openReturnModal('Return Corrective Action','Return CA กลับให้ IBCO แก้ไข',function(reason){bulkRejectCa(${t.id},reason)})"><i class="ti ti-x" aria-hidden="true"></i>Return</button>
+        <button class="btn btn-primary" onclick="bulkCompleteCa(${t.id})"><i class="ti ti-circle-check" aria-hidden="true"></i>Complete</button>
+      </div>
+    </div>`;
   }
   if (barHtml) {
     const bar = document.createElement('div');
@@ -3602,7 +3470,10 @@ function bulkReturnCa(testId, reason) {
 }
 function bulkCompleteCa(testId) {
   const t = ctTests.find(x=>x.id===testId);
+  const commentEl = document.getElementById('pca-coord-comment-'+testId);
+  if (commentEl) t.coordCommentCa = commentEl.value.trim();
   t.findings.forEach(f => { if (f.status2nd === 'pending_2nd') f.status2nd = 'complete'; });
+  _ctDetailFromPca = true;
   openCtDetail(testId);
   updateFindingBadge();
 }
@@ -3614,6 +3485,7 @@ function bulkRejectCa(testId, reason) {
       if (reason) { if (!f.returnNotes) f.returnNotes = []; f.returnNotes.push({date:today, by:getCurrentUserName(), reason}); }
     }
   });
+  _ctDetailFromPca = true;
   openCtDetail(testId);
   updateFindingBadge();
 }
@@ -3733,31 +3605,45 @@ function renderPendingCA() {
     sopEl.innerHTML = '<option value="">SOP ทั้งหมด</option>' +
       sopsUsed.map(s=>`<option value="${s}" ${cur===s?'selected':''}>${s}</option>`).join('');
   }
-  if (!rows.length) {
+  // Group by testId + stepId
+  const groupMap = {};
+  const groupOrder = [];
+  rows.forEach(function(r) {
+    const key = r.t.id + '|' + r.f.stepId;
+    if (!groupMap[key]) {
+      groupMap[key] = { t: r.t, stepId: r.f.stepId, findings: [] };
+      groupOrder.push(key);
+    }
+    groupMap[key].findings.push(r.f);
+  });
+
+  const stF2 = document.getElementById('pca-filter-status')?.value || '';
+  const groups = groupOrder.map(function(k){ return groupMap[k]; }).filter(function(g) {
+    if (!stF2) return true;
+    const allComplete = g.findings.every(function(f){ return f.status2nd === 'complete'; });
+    const groupStatus = allComplete ? 'complete' : 'pending';
+    return groupStatus === stF2;
+  });
+
+  if (!groups.length) {
     body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="ti ti-circle-check" aria-hidden="true"></i><p>ไม่มี Corrective Action ที่รอดำเนินการ</p></div></td></tr>';
     return;
   }
-  const caStatusHtmlFn = function(s) {
-    const map = {
-      pending: '<span class="badge badge-fail">Pending</span>',
-      draft: '<span class="badge badge-na">Draft</span>',
-      pending_approval: '<span class="badge badge-inreview">Pending BU Approver</span>',
-      pending_2nd: '<span class="badge badge-inreview">Pending IBCO Coordinator</span>',
-      complete: '<span class="badge badge-pass">Completed</span>',
-    };
-    return map[s] || '<span class="badge badge-na">'+s+'</span>';
-  };
-  body.innerHTML = rows.map(function(r) {
-    const t = r.t, f = r.f, i = r.fi;
-    const step = t.steps.find(function(s){return s.id===f.stepId;});
-    const rowClick = ' onclick="openPcaAction('+t.id+','+i+')" style="cursor:pointer"';
+  body.innerHTML = groups.map(function(g) {
+    const t = g.t;
+    const step = t.steps.find(function(s){ return s.id === g.stepId; });
+    const allComplete = g.findings.every(function(f){ return f.status2nd === 'complete'; });
+    const statusHtml = allComplete
+      ? '<span class="badge badge-pass">Completed</span>'
+      : '<span class="badge badge-fail">Pending</span>';
+    const rowClick = ' onclick="openPcaAction('+t.id+',0)" style="cursor:pointer"';
     return '<tr'+rowClick+'>'
+      + '<td style="font-size:12px;color:var(--text2)">'+(t.bu||'')+'</td>'
       + '<td style="font-weight:500">'+t.keyProcess+'</td>'
       + '<td><span class="sop-pill">'+t.sop+'</span></td>'
       + '<td style="font-size:12px;color:var(--text2)">'+t.period+'</td>'
       + '<td style="font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+(step ? step.details.replace(/"/g,'&quot;') : '')+'">'+(step ? step.details : '')+'</td>'
-      + '<td style="font-size:12px;max-width:180px">'+(f.ca||'<span style="color:var(--red-text)">ยังไม่ระบุ</span>')+'</td>'
-      + '<td>'+caStatusHtmlFn(f.status2nd)+'</td>'
+      + '<td>'+statusHtml+'</td>'
       + '</tr>';
   }).join('');
   updateFindingBadge();
@@ -3780,14 +3666,11 @@ function openPcaAction(testId, findingIdx) {
 const PAGE_META = {
   dashboard:  {title:'Dashboard',           sub:'ภาพรวมระบบควบคุมภายใน'},
   risk:       {title:'Risk Assessment',     sub:'ประเมินและติดตามความเสี่ยงของ Key Process'},
-  compliance: {title:'Compliance',          sub:'ตรวจสอบการปฏิบัติตาม SOP'},
-  incident:   {title:'Incidents',           sub:'บันทึกและติดตามเหตุการณ์'},
-  control:    {title:'Control Testing',     sub:'ทดสอบและติดตามผล Internal Control'},
+  control:    {title:'Control Self-Assessment',     sub:'ทดสอบและติดตามผล Internal Control'},
   pending_ca: {title:'Open Action Items', sub:'รายการ Corrective Action ที่รอดำเนินการ'},
 };
 const ADD_LABEL = {
   dashboard:'เพิ่มรายการ', risk:'เพิ่มรายการ',
-  compliance:'เพิ่มรายการตรวจ', incident:'บันทึก Incident',
   control:'สร้าง Control Test', pending_ca:'',
 };
 
@@ -3829,8 +3712,6 @@ function showPage(page, el) {
     document.getElementById('risk-bu-detail-view').style.display = 'none';
     document.getElementById('risk-create-view').style.display = 'none';
   }
-  if (page==='compliance') { refreshAllDropdowns(); renderCompliance(); }
-  if (page==='incident')   renderIncidents();
   if (page==='control')    {
     _ctDetailId = null; _ctDetailFromPca = false;
     document.getElementById('ct-list-view').style.display = 'block';
@@ -3845,9 +3726,7 @@ function showPage(page, el) {
 }
 
 function openAddModal() {
-  if (currentPage==='compliance') openCompModal();
-  else if (currentPage==='incident') openIncModal();
-  else if (currentPage==='control') openCtSetupModal();
+  if (currentPage==='control') openCtSetupModal();
   else openRiskModal();
 }
 // ── Risk Create autocomplete with cascade filtering ────────────────
@@ -3979,8 +3858,6 @@ function computeRiskCreateLevel() {
   el.style.background = colors[lv]; el.style.color = texts[lv]; el.style.fontWeight='600';
   el.textContent = LEVEL_LABEL_TH[lv] || lv;
 }
-function openCompModal() { document.getElementById('modal-comp').classList.add('open'); }
-function openIncModal()  { document.getElementById('i-date').value = today; document.getElementById('modal-inc').classList.add('open'); }
 function closeModal(id)  { document.getElementById(id).classList.remove('open'); }
 
 // ── Excel Import ───────────────────────────────────────────────────
@@ -4010,9 +3887,18 @@ function handleExcelImport(event) {
   reader.readAsArrayBuffer(file);
 }
 
+function updateImportModeUI() {
+  const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'merge';
+  const mergeLabel   = document.getElementById('import-mode-merge-label');
+  const replaceLabel = document.getElementById('import-mode-replace-label');
+  if (mergeLabel)   mergeLabel.style.borderColor   = mode === 'merge'   ? 'var(--accent)' : 'var(--border2)';
+  if (replaceLabel) replaceLabel.style.borderColor = mode === 'replace' ? 'var(--red)'    : 'var(--border2)';
+}
+
 function confirmImport() {
   if (!_pendingImportData) return;
   const rows = _pendingImportData;
+  const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'merge';
 
   // Column name mapping (case-insensitive, trim)
   function col(row, ...keys) {
@@ -4023,47 +3909,86 @@ function confirmImport() {
     return '';
   }
 
-  // Reset master data
-  sops = []; buOwners = []; ibcos = []; reviewers = []; coordinators = []; templates = [];
-  nextTemplateId = 1;
-
-  // Reset risks (keep CT intact)
-  risks = []; nextRiskId = 1;
-
   const ibcoSet = new Set(), reviewerSet = new Set(), coordSet = new Set(), sopSet = new Set(), poSet = new Set();
 
-  rows.forEach((row, idx) => {
-    const procOwner= col(row, 'Process Owner');
-    const kp       = col(row, 'Key Process', 'KeyProcess');
-    const sop      = col(row, 'SOP');
-    const ibco     = col(row, 'IBCO');
-    const reviewer = col(row, 'BU Approver', 'BUApprover');
-    const coord    = col(row, 'IBCO Coordinator', 'IBCOCoordinator');
+  if (mode === 'replace') {
+    // Reset master data and risks
+    sops = []; buOwners = []; ibcos = []; reviewers = []; coordinators = []; templates = [];
+    nextTemplateId = 1;
+    risks = []; nextRiskId = 1;
 
-    if (!kp) return; // skip empty rows
-
-    // Collect unique master data
-    if (procOwner) poSet.add(procOwner);
-    if (sop) sopSet.add(sop);
-    ibco.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => ibcoSet.add(n));
-    reviewer.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => reviewerSet.add(n));
-    coord.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => coordSet.add(n));
-
-    // Add template
-    templates.push({id: nextTemplateId++, bu: procOwner, keyProcess: kp, sop, ibco, reviewer, coordinator: coord});
-
-    // Add risk row (status = draft, no score yet)
-    const ibcoArr  = ibco.split(',').map(s=>s.trim()).filter(Boolean);
-    const coordArr = coord.split(',').map(s=>s.trim()).filter(Boolean);
-    risks.push({
-      id: nextRiskId++, name: kp, sop, bu: procOwner,
-      processOwner: procOwner,
-      reviewer, ibco: ibcoArr, coord: coordArr,
-      likelihood: null, impact: null,
-      riskStatus: 'draft',
-      reason: '', riskComment: '', buComment: '', ibcoComment: '',
+    rows.forEach((row) => {
+      const procOwner = col(row, 'Process Owner');
+      const kp        = col(row, 'Key Process', 'KeyProcess');
+      const sop       = col(row, 'SOP');
+      const ibco      = col(row, 'IBCO');
+      const reviewer  = col(row, 'BU Approver', 'BUApprover');
+      const coord     = col(row, 'IBCO Coordinator', 'IBCOCoordinator');
+      if (!kp) return;
+      if (procOwner) poSet.add(procOwner);
+      if (sop) sopSet.add(sop);
+      ibco.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => ibcoSet.add(n));
+      reviewer.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => reviewerSet.add(n));
+      coord.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => coordSet.add(n));
+      templates.push({id: nextTemplateId++, bu: procOwner, keyProcess: kp, sop, ibco, reviewer, coordinator: coord});
+      const ibcoArr  = ibco.split(',').map(s=>s.trim()).filter(Boolean);
+      const coordArr = coord.split(',').map(s=>s.trim()).filter(Boolean);
+      risks.push({
+        id: nextRiskId++, name: kp, sop, bu: procOwner, processOwner: procOwner,
+        reviewer, ibco: ibcoArr, coord: coordArr,
+        likelihood: null, impact: null, riskStatus: 'draft',
+        reason: '', riskComment: '', buComment: '', ibcoComment: '',
+      });
     });
-  });
+
+  } else {
+    // Merge mode — keep existing risk assessment data where Key Process + SOP match
+    templates = []; nextTemplateId = 1;
+    // collect existing risks by key
+    const existingMap = {};
+    risks.forEach(r => { existingMap[r.name + '||' + r.sop] = r; });
+    const newRisks = [];
+
+    rows.forEach((row) => {
+      const procOwner = col(row, 'Process Owner');
+      const kp        = col(row, 'Key Process', 'KeyProcess');
+      const sop       = col(row, 'SOP');
+      const ibco      = col(row, 'IBCO');
+      const reviewer  = col(row, 'BU Approver', 'BUApprover');
+      const coord     = col(row, 'IBCO Coordinator', 'IBCOCoordinator');
+      if (!kp) return;
+      if (procOwner) poSet.add(procOwner);
+      if (sop) sopSet.add(sop);
+      ibco.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => ibcoSet.add(n));
+      reviewer.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => reviewerSet.add(n));
+      coord.split(',').map(s=>s.trim()).filter(Boolean).forEach(n => coordSet.add(n));
+      templates.push({id: nextTemplateId++, bu: procOwner, keyProcess: kp, sop, ibco, reviewer, coordinator: coord});
+
+      const ibcoArr  = ibco.split(',').map(s=>s.trim()).filter(Boolean);
+      const coordArr = coord.split(',').map(s=>s.trim()).filter(Boolean);
+      const key = kp + '||' + sop;
+      const existing = existingMap[key];
+
+      if (existing) {
+        // Update base fields only, keep assessment data
+        existing.bu = procOwner; existing.processOwner = procOwner;
+        existing.reviewer = reviewer; existing.ibco = ibcoArr; existing.coord = coordArr;
+        newRisks.push(existing);
+        delete existingMap[key];
+      } else {
+        // New Key Process
+        newRisks.push({
+          id: nextRiskId++, name: kp, sop, bu: procOwner, processOwner: procOwner,
+          reviewer, ibco: ibcoArr, coord: coordArr,
+          likelihood: null, impact: null, riskStatus: 'draft',
+          reason: '', riskComment: '', buComment: '', ibcoComment: '',
+        });
+      }
+    });
+    risks = newRisks;
+    // Rebuild master arrays from scratch (based on new data)
+    sops = []; buOwners = []; ibcos = []; reviewers = []; coordinators = [];
+  }
 
   // Populate master arrays
   poSet.forEach(name => buOwners.push({name}));
@@ -4072,13 +3997,19 @@ function confirmImport() {
   reviewerSet.forEach(name => reviewers.push({name, email:''}));
   coordSet.forEach(name => coordinators.push({name, email:''}));
 
+  const added   = mode === 'replace' ? risks.length : risks.filter(r => !r.likelihood && r.riskStatus === 'draft').length;
+  const kept    = mode === 'merge' ? risks.length - added : 0;
+  const toastMsg = mode === 'merge'
+    ? `Merge สำเร็จ — เพิ่มใหม่ ${added} / คงไว้ ${kept} Key Process`
+    : `Import สำเร็จ — ${risks.length} Key Process`;
+
   _pendingImportData = null;
   closeModal('modal-import-confirm');
   refreshAllDropdowns();
   refreshCtDropdowns();
   renderRisks();
   updateDashMetrics();
-  showToast(`Import สำเร็จ — ${risks.length} Key Process`);
+  showToast(toastMsg);
 }
 
 function selectRole(role) {
@@ -4133,12 +4064,7 @@ function exportCSV() {
       LEVEL_LABEL_TH[getLevel(r.impact,r.likelihood)]||'',
       (r.ibco||[]).join(', '), (r.coord||[]).join(', ')
     ]));
-    filename = 'risk_assessment.csv';
-  } else if (currentPage==='compliance') {
-    rows = [['หัวข้อ','SOP','ผู้รับผิดชอบ','ความถี่','วันที่','ผล']];
-    compliance.forEach(c => rows.push([c.item, c.sop, c.owner, c.freq, c.date, c.result]));
-    filename = 'compliance.csv';
-  } else if (currentPage==='control') {
+    filename = 'risk_assessment.csv'; } else if (currentPage==='control') {
     rows = [['Key Process','SOP','Period','IBCO','BU Approver','IBCO Coordinator','สถานะ','Step','Sample','Actual Result','Reason','Corrective Action']];
     const me = getCurrentUserName();
     ctTests.forEach(t => {
@@ -4160,12 +4086,7 @@ function exportCSV() {
         }
       });
     });
-    filename = 'control_testing.csv';
-  } else if (currentPage==='incident') {
-    rows = [['ชื่อ Incident','ประเภท','ความรุนแรง','วันที่','สถานะ']];
-    incidents.forEach(i => rows.push([i.name, i.type, i.severity, i.date, i.status]));
-    filename = 'incidents.csv';
-  } else {
+    filename = 'control_testing.csv'; } else {
     showToast('ไม่รองรับ Export ในหน้านี้');
     return;
   }
